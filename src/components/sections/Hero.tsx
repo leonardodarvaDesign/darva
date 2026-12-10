@@ -437,6 +437,7 @@ export default function Hero() {
         >
           Manage your team, fleet and beyond. All in one place
         </motion.p>
+        {/* CTA Buttons 
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={
@@ -462,6 +463,7 @@ export default function Hero() {
             Login
           </a>
         </motion.div>
+        */}
       </div>
     </section>
   );
