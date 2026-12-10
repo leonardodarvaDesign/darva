@@ -161,7 +161,7 @@ export default function Header() {
           </a>
           <Button
             href="#contact"
-            className="!max-h-none !min-h-10 !rounded-xl !px-3 !text-sm sm:!min-h-12 sm:!px-5 sm:!text-sm lg:!px-7"
+            className="!max-h-none !min-h-8 !rounded-xl !px-3 !text-sm sm:!min-h-8 sm:!px-5 sm:!text-sm lg:!px-7"
           >
             See Plans
           </Button>
