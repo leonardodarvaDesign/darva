@@ -8,7 +8,7 @@ import {
   UserRound,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 import Button from "@/src/components/ui/Button";
@@ -35,10 +35,10 @@ const capabilities: Capability[] = [
     icon: Users,
     media: {
       type: "image",
-      src: "/Recruitment.svg",
+      src: "/web/Recruitment.png",
       alt: "Recruitment solution preview",
       overlay: {
-        src: "/Recruitment-Sidemenu.svg",
+        src: "/web/Recruitment-Sidemenu.png",
         alt: "Recruitment side menu preview",
       },
     },
@@ -48,7 +48,7 @@ const capabilities: Capability[] = [
     icon: UserRound,
     media: {
       type: "image",
-      src: "/workforce.svg",
+      src: "/web/workforce.png",
       alt: "Workforce solution preview",
     },
   },
@@ -57,7 +57,7 @@ const capabilities: Capability[] = [
     icon: UserRound,
     media: {
       type: "image",
-      src: "/workforce-Perfil.svg",
+      src: "/web/workforce-Perfil.png",
       alt: "Team member profile preview",
     },
   },
@@ -66,7 +66,7 @@ const capabilities: Capability[] = [
     icon: Truck,
     media: {
       type: "image",
-      src: "/Fleet.svg",
+      src: "/web/Fleet.png",
       alt: "Fleet solution preview",
     },
   },
@@ -75,8 +75,21 @@ const capabilities: Capability[] = [
     icon: Truck,
     media: {
       type: "image",
-      src: "/Fleet-Vehiclepage.svg",
+      src: "/web/Fleet-Vehiclepage.png",
       alt: "Vehicle profile preview",
+    },
+  },
+   {
+    title: "Schedule",
+    icon: CalendarDays,
+    media: {
+      type: "image",
+      src: "/web/Schedule.png",
+      alt: "Schedule solution preview",
+      overlay: {
+        src: "/web/Schedule-sidemenu.png",
+        alt: "Schedule side menu preview",
+      },
     },
   },
   {
@@ -84,27 +97,15 @@ const capabilities: Capability[] = [
     icon: PoundSterling,
     media: {
       type: "image",
-      src: "/Finance.svg",
+      src: "/web/Finance.png",
       alt: "Finance solution preview",
       overlay: {
-        src: "/Finance-Invoices.svg",
+        src: "/web/Finance-Invoices.png",
         alt: "Finance invoices preview",
       },
     },
   },
-  {
-    title: "Schedule",
-    icon: CalendarDays,
-    media: {
-      type: "image",
-      src: "/Schedule.svg",
-      alt: "Schedule solution preview",
-      overlay: {
-        src: "/Schedule-sidemenu.svg",
-        alt: "Schedule side menu preview",
-      },
-    },
-  },
+ 
 ];
 
 export default function SolutionsOverview() {
@@ -117,6 +118,23 @@ export default function SolutionsOverview() {
   } | null>(null);
   const activeCapability = capabilities[activeIndex];
   const reduceMotion = useReducedMotion();
+  const tabsRef = useRef<HTMLElement>(null);
+
+  // On small screens the tabs scroll horizontally: keep the active tab in view
+  // (scrolls only the tab strip, never the page).
+  useEffect(() => {
+    const tabs = tabsRef.current;
+    const activeTab = tabs?.children[activeIndex] as HTMLElement | undefined;
+
+    if (!tabs || !activeTab || tabs.scrollWidth <= tabs.clientWidth) {
+      return;
+    }
+
+    tabs.scrollTo({
+      left: activeTab.offsetLeft - (tabs.clientWidth - activeTab.offsetWidth) / 2,
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
+  }, [activeIndex, reduceMotion]);
 
   useEffect(() => {
     const revealTimeoutId = window.setTimeout(() => {
@@ -141,65 +159,67 @@ export default function SolutionsOverview() {
   return (
     <section id="solutions" className="pt-16 pb-20 min-[45rem]:pt-[185px]">
       <div className="mx-auto w-full max-w-[1126px] px-6">
-        <header className="mb-6">
-          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary-dark">
-            Darva Web
-          </p>
-          <h2 className="mt-1 text-2xl font-bold leading-[1.08] text-foreground">
-            Manage your business in one place with our solutions.
-          </h2>
-          <p className="mt-1 text-base leading-6 text-muted">
-            From recruitment to finance, we have you covered.
-          </p>
+        <header className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+          <div>
+            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary-dark">
+              Darva Web
+            </p>
+            <h2 className="mt-1 text-2xl font-bold leading-[1.08] text-foreground">
+              Manage your business in one place with our solutions.
+            </h2>
+            <p className="mt-1 text-base leading-6 text-muted">
+              From recruitment to finance, we have you covered.
+            </p>
+          </div>
+          <Button
+            type="button"
+            onClick={() => setIsDemoModalOpen(true)}
+            className="!max-h-none !min-h-10 shrink-0 self-start !rounded-lg !px-6 !py-2 sm:self-auto"
+          >
+            Book a Free Demo
+          </Button>
         </header>
 
-        <div className="grid items-start gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-[42px]">
-          <aside className="flex flex-col lg:min-h-[464px]">
-            <nav aria-label="Solutions" className="flex flex-col gap-4">
-              {capabilities.map(({ title, icon: Icon }, index) => {
-                const isActive = index === activeIndex;
+        {/* Tabs: a row on desktop, a horizontal scroll carousel on mobile */}
+        <nav
+          ref={tabsRef}
+          aria-label="Solutions"
+          className="relative -mx-6 mt-10 flex snap-x snap-mandatory items-center gap-2 overflow-x-auto px-6 py-2 [scrollbar-width:none] lg:mt-14 xl:mx-0 xl:justify-between xl:overflow-visible xl:px-0 [&::-webkit-scrollbar]:hidden"
+        >
+          {capabilities.map(({ title, icon: Icon }, index) => {
+            const isActive = index === activeIndex;
 
-                return (
-                  <button
-                    key={title}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => selectCapability(index)}
-                    className={[
-                      "flex min-h-[35px] w-full items-center gap-2 rounded-[10px] border-l-[3px] px-[9px] text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-                      isActive
-                        ? "min-h-11 border-primary bg-white text-foreground shadow-[0_4px_12px_rgba(0,0,0,0.16)]"
-                        : "border-transparent text-muted hover:bg-white/70 hover:text-foreground",
-                    ].join(" ")}
-                  >
-                    <Icon
-                      size={16}
-                      strokeWidth={1.8}
-                      className={isActive ? "text-foreground" : "text-muted"}
-                    />
-                    <span className="text-base font-semibold">{title}</span>
-                  </button>
-                );
-              })}
-            </nav>
-
-            <div className="mt-6 lg:mt-auto">
-              <p className="text-base leading-6 text-foreground">
-                And much more, see all your solutions. Request a demo for free.
-              </p>
-              <div className="mt-4 flex flex-wrap gap-4">
-                <Button
-                  type="button"
-                  onClick={() => setIsDemoModalOpen(true)}
-                  className="!max-h-none !min-h-10 !rounded-lg !px-4 !py-2"
+            return (
+              <button
+                key={title}
+                type="button"
+                aria-pressed={isActive}
+                onClick={() => selectCapability(index)}
+                className={[
+                  "flex shrink-0 snap-center items-center gap-2 whitespace-nowrap rounded-[10px] border-2 px-4 py-2.5 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                  isActive
+                    ? "border-primary bg-white text-foreground shadow-[0_4px_12px_rgba(0,0,0,0.16)]"
+                    : "border-transparent text-muted hover:bg-white/70 hover:text-foreground",
+                ].join(" ")}
+              >
+                <Icon
+                  size={isActive ? 18 : 16}
+                  strokeWidth={1.8}
+                  className={isActive ? "text-foreground" : "text-muted"}
+                />
+                <span
+                  className={
+                    isActive ? "text-lg font-semibold" : "text-base font-normal"
+                  }
                 >
-                  Book a Free Demo
-                </Button>
-                
-              </div>
-            </div>
-          </aside>
+                  {title}
+                </span>
+              </button>
+            );
+          })}
+        </nav>
 
+        <div className="mt-6">
           {activeCapability.media.type === "video" ? (
             <video
               key={activeCapability.title}
@@ -214,13 +234,14 @@ export default function SolutionsOverview() {
               className="w-full "
             />
           ) : (
-            <div className="relative aspect-[805/464] min-w-0 overflow-hidden rounded-2xl bg-white shadow-[0_4px_12px_rgba(0,0,0,0.16)]">
+            <div className="relative aspect-[805/464] min-w-0 overflow-hidden rounded-2xl bg-white shadow-[0_4px_12px_rgba(0,0,0,0.16)] sm:rounded-3xl">
               <Image
                 src={activeCapability.media.src}
                 alt={activeCapability.media.alt}
-                width={805}
-                height={464}
-                unoptimized
+                width={2252}
+                height={1300}
+                quality={90}
+                sizes="(min-width: 1126px) 1078px, calc(100vw - 48px)"
                 className="absolute inset-0 h-full w-full object-fill"
               />
               {activeCapability.media.overlay &&
@@ -244,16 +265,17 @@ export default function SolutionsOverview() {
                     <Image
                       src={activeCapability.media.overlay.src}
                       alt={activeCapability.media.overlay.alt}
-                      width={805}
-                      height={464}
-                      unoptimized
+                      width={2252}
+                      height={1300}
+                      quality={90}
+                      sizes="(min-width: 1126px) 1078px, calc(100vw - 48px)"
                       className="absolute inset-0 h-full w-full object-fill"
                     />
                   </motion.div>
                 )}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-10 rounded-2xl border-4 border-primary"
+                className="pointer-events-none absolute inset-0 z-10 rounded-2xl border-4 border-primary sm:rounded-3xl sm:border-[6px]"
               />
             </div>
           )}

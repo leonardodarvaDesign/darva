@@ -1,138 +1,268 @@
 "use client";
 
-import Image from "next/image";
 import {
-  CalendarDays,
-  CarFront,
-  Check,
-  ClipboardCheck,
-  CreditCard,
-  FileCheck2,
-  Play,
-  Star,
+  Bell,
+  FolderOpen,
+  House,
+  ReceiptText,
+  type LucideIcon,
 } from "lucide-react";
 import { useEffect, useState } from "react";
-import Container from "@/src/components/ui/Container";
+import Image from "next/image";
+import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import Button from "@/src/components/ui/Button";
+import BookDemoModal from "@/src/components/sections/BookDemoModal";
 
-const appFeatures = [
+type AppFeature = {
+  title: string;
+  /** A lucide icon, or the path of a 16x16 icon file in /public/icons. */
+  icon: LucideIcon | string;
+  image: { src: string; width: number; height: number };
+};
+
+const appFeatures: AppFeature[] = [
   {
-    title: "Onboarding",
-    description:
-      "Get started quickly with our easy-to-use onboarding process.",
-    icon: CreditCard,
+    title: "Home",
+    icon: House,
+    image: { src: "/mobile/png/Home.png", width: 600, height: 1300 },
   },
-  { title: "Score Card", icon: Star },
-  { title: "Daily Tasks", icon: ClipboardCheck },
-  { title: "Schedule", icon: CalendarDays },
-  { title: "Vehicle Inspection", icon: CarFront },
-  { title: "Condition Report", icon: FileCheck2 },
+  {
+    title: "Invoice",
+    icon: ReceiptText,
+    image: { src: "/mobile/png/Invoice.png", width: 601, height: 1300 },
+  },
+  {
+    title: "Documents",
+    icon: FolderOpen,
+    image: { src: "/mobile/png/Documents.png", width: 601, height: 1300 },
+  },
+  {
+    title: "Notifications",
+    icon: Bell,
+    image: { src: "/mobile/png/Notifications.png", width: 601, height: 1300 },
+  },
+  {
+    title: "Bookings",
+    icon: "/icons/Bookings.svg",
+    image: { src: "/mobile/png/Bookings.png", width: 601, height: 1300 },
+  },
+  {
+    title: "Hire Agreement",
+    icon: "/icons/Hire-Agreement.svg",
+    image: { src: "/mobile/png/Hire-Agreement.png", width: 601, height: 1300 },
+  },
+  {
+    title: "Inspection",
+    icon: "/icons/Inspection.svg",
+    image: { src: "/mobile/png/Inspection.png", width: 601, height: 1300 },
+  },
+  {
+    title: "Damage Reports",
+    icon: "/icons/report-search.svg",
+    image: { src: "/mobile/png/Damage-Reports.png", width: 601, height: 1300 },
+  },
 ];
+
+// Renders an icon file in the current text color (via CSS mask), so file icons
+// follow the same active/inactive colors as the lucide icons.
+function FeatureIcon({
+  icon: Icon,
+  size,
+  className,
+}: {
+  icon: LucideIcon | string;
+  size: number;
+  className: string;
+}) {
+  if (typeof Icon !== "string") {
+    return <Icon size={size} strokeWidth={1.8} className={className} />;
+  }
+
+  return (
+    <span
+      aria-hidden="true"
+      className={`inline-block shrink-0 bg-current ${className}`}
+      style={{
+        width: size,
+        height: size,
+        maskImage: `url(${Icon})`,
+        WebkitMaskImage: `url(${Icon})`,
+        maskSize: "contain",
+        WebkitMaskSize: "contain",
+        maskRepeat: "no-repeat",
+        WebkitMaskRepeat: "no-repeat",
+        maskPosition: "center",
+        WebkitMaskPosition: "center",
+      }}
+    />
+  );
+}
+
+// Same timing as SolutionsOverview: each screen stays for 8s, then moves on.
+const FEATURE_DURATION_MS = 8_000;
 
 export default function AppShowcase() {
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isAutoplayPaused, setIsAutoplayPaused] = useState(false);
+  const [featureCycle, setFeatureCycle] = useState(0);
+  const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
+  const activeFeature = appFeatures[activeIndex];
+  const reduceMotion = useReducedMotion();
 
   useEffect(() => {
-    if (isAutoplayPaused) {
-      return;
-    }
-
-    const intervalId = window.setInterval(() => {
+    const nextFeatureTimeoutId = window.setTimeout(() => {
       setActiveIndex((currentIndex) => (currentIndex + 1) % appFeatures.length);
-    }, 5_000);
+      setFeatureCycle((cycle) => cycle + 1);
+    }, FEATURE_DURATION_MS);
 
-    return () => window.clearInterval(intervalId);
-  }, [isAutoplayPaused]);
+    return () => window.clearTimeout(nextFeatureTimeoutId);
+  }, [activeIndex, featureCycle]);
 
   function selectFeature(index: number) {
     setActiveIndex(index);
-    setIsAutoplayPaused(true);
+    setFeatureCycle((cycle) => cycle + 1);
   }
 
   return (
     <section id="about" className="py-20 min-[45rem]:py-[140px]">
-      <Container>
-        <div className="grid items-center gap-12 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-          <div>
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary-dark">
-              Darva App
-            </p>
-            <h2 className="mt-2 max-w-md text-2xl font-bold leading-tight text-foreground sm:text-3xl">
-              Everything your contractors need in one app.
-            </h2>
-            <p className="mt-2 max-w-lg text-sm leading-6 text-muted">
-              Simple tools to help contractors stay organised, informed and in control
-              of their workday.
-            </p>
-
-            <div className="mt-4 space-y-2">
-              {appFeatures.map(({ title, description, icon: Icon }, index) => (
-                <button
-                  key={title}
-                  type="button"
-                  aria-pressed={index === activeIndex}
-                  onClick={() => selectFeature(index)}
-                  className={`rounded-xl border p-4 ${
-                    index === activeIndex
-                      ? "border-primary bg-primary/10"
-                      : "border-transparent bg-white"
-                  } block w-full cursor-pointer text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary`}
-                >
-                  <h3 className="flex items-center gap-3 text-sm font-semibold text-foreground">
-                    <span className="grid size-8 place-items-center rounded-lg bg-white text-primary-dark">
-                      <Icon size={17} strokeWidth={1.8} />
-                    </span>
-                    {title}
-                  </h3>
-                  {description && (
-                    <p className="ml-11 mt-2 text-xs leading-5 text-muted">
-                      {description}
-                    </p>
-                  )}
-                </button>
-              ))}
+      <div className="mx-auto w-full max-w-[1126px] px-6">
+        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,550px)_minmax(0,1fr)] lg:gap-20">
+          {/* Phone preview */}
+          <div className="order-2 flex flex-col items-center lg:order-1">
+            <div className="relative flex w-full justify-center overflow-hidden rounded-[28px] bg-gradient-to-b from-[#5ecbd3] via-[#c9eef0] to-white/0 px-6 pt-7 pb-10 lg:min-h-[676px]">
+              <div
+                aria-hidden="true"
+                className="absolute left-1/2 top-1/2 size-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/40 blur-3xl"
+              />
+              <div className="relative z-10 aspect-[301/650] w-full max-w-[301px]">
+                <AnimatePresence initial={false}>
+                  <motion.div
+                    key={`${activeFeature.title}-${featureCycle}`}
+                    initial={{
+                      opacity: 0,
+                      y: reduceMotion ? 0 : 16,
+                      scale: reduceMotion ? 1 : 0.98,
+                    }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{
+                      duration: reduceMotion ? 0 : 0.6,
+                      ease: "easeOut",
+                    }}
+                    className="absolute inset-0"
+                  >
+                    <Image
+                      src={activeFeature.image.src}
+                      alt={`Darva app ${activeFeature.title} screen`}
+                      width={activeFeature.image.width}
+                      height={activeFeature.image.height}
+                      quality={90}
+                      sizes="301px"
+                      className="h-full w-full object-contain drop-shadow-[0_24px_32px_rgba(16,42,43,0.2)]"
+                    />
+                  </motion.div>
+                </AnimatePresence>
+              </div>
             </div>
 
-           
+            <div className="mt-4 flex flex-wrap justify-center gap-3">
+              <a
+                href="#contact"
+                aria-label="Download on the App Store"
+                className="ui-button inline-flex transition-transform duration-200 hover:scale-[1.03]"
+              >
+                <Image
+                  src="/apple%20btn.svg"
+                  alt="Download on the App Store"
+                  width={120}
+                  height={40}
+                  unoptimized
+                  className="h-10 w-auto"
+                />
+              </a>
+              <a
+                href="#contact"
+                aria-label="Get it on Google Play"
+                className="ui-button inline-flex transition-transform duration-200 hover:scale-[1.03]"
+              >
+                <Image
+                  src="/google%20btn.svg"
+                  alt="Get it on Google Play"
+                  width={136}
+                  height={40}
+                  unoptimized
+                  className="h-10 w-auto"
+                />
+              </a>
+            </div>
           </div>
 
-          <div className="relative flex flex-col min-h-[620px] items-center justify-center overflow-hidden rounded-[30px] bg-gradient-to-b from-[#5ecbd3] via-[#d1f0f1] to-[#f7fbfb] px-5 pt-12">
-            <div
-              aria-hidden="true"
-              className="absolute left-1/2 top-1/2 size-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/40 blur-3xl"
-            />
-            <Image
-              src="/HomeMobile.svg"
-              alt="Tela do aplicativo Darva para motoristas"
-              width={272}
-              height={514}
-              className="relative z-10 h-[514px] w-[272px] object-contain drop-shadow-[0_24px_32px_rgba(16,42,43,0.2)]"
-            />
-             <div className="mt-4 flex flex-wrap gap-3">
-              <a
-                href="#contact"
-                className="inline-flex min-w-40 items-center gap-2 rounded-lg bg-black px-4 py-2.5 text-left text-white"
+          {/* Copy + feature list */}
+          <div className="order-1 flex flex-col lg:order-2 lg:min-h-[676px]">
+            <header className="mb-6">
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary-dark">
+                Darva App
+              </p>
+              <h2 className="mt-1 max-w-[480px] text-2xl font-bold leading-[1.15] text-foreground sm:text-[32px]">
+                Everything your contractors need in one app
+              </h2>
+              <p className="mt-2 max-w-[480px] text-base leading-6 text-muted">
+                Manage with less operational effort. A solution designed for
+                companies that want to scale safely.
+              </p>
+            </header>
+
+            <nav aria-label="Darva app features" className="flex flex-col gap-4">
+              {appFeatures.map(({ title, icon }, index) => {
+                const isActive = index === activeIndex;
+
+                return (
+                  <button
+                    key={title}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => selectFeature(index)}
+                    className={[
+                      "flex min-h-[35px] w-full items-center gap-2 rounded-[10px] border-l-[3px] px-[9px] text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                      isActive
+                        ? "min-h-11 border-primary bg-white text-foreground shadow-[0_4px_12px_rgba(0,0,0,0.16)]"
+                        : "border-transparent text-muted hover:bg-white/70 hover:text-foreground",
+                    ].join(" ")}
+                  >
+                    <FeatureIcon
+                      icon={icon}
+                      size={isActive ? 18 : 16}
+                      className={isActive ? "text-foreground" : "text-muted"}
+                    />
+                    <span
+                      className={
+                        isActive
+                          ? "text-lg font-semibold"
+                          : "text-base font-normal"
+                      }
+                    >
+                      {title}
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
+
+            <div className="mt-8 lg:mt-auto">
+              <Button
+                type="button"
+                onClick={() => setIsDemoModalOpen(true)}
+                className="!max-h-none !min-h-10 !rounded-lg !px-4 !py-2"
               >
-                <span className="text-xl font-semibold leading-none">A</span>
-                <span>
-                  <span className="block text-[9px] leading-3">Download on the</span>
-                  <span className="text-sm font-semibold leading-4">App Store</span>
-                </span>
-              </a>
-              <a
-                href="#contact"
-                className="inline-flex min-w-40 items-center gap-2 rounded-lg bg-black px-4 py-2.5 text-left text-white"
-              >
-                <Play size={19} fill="white" />
-                <span>
-                  <span className="block text-[9px] leading-3">GET IT ON</span>
-                  <span className="text-sm font-semibold leading-4">Google Play</span>
-                </span>
-              </a>
+                Book a Free Demo
+              </Button>
             </div>
           </div>
         </div>
-      </Container>
+      </div>
+      <BookDemoModal
+        isOpen={isDemoModalOpen}
+        onClose={() => setIsDemoModalOpen(false)}
+      />
     </section>
   );
 }

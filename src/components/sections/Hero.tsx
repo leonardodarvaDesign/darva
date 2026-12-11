@@ -393,7 +393,7 @@ export default function Hero() {
         className="absolute inset-0 h-full w-full object-cover"
         onEnded={() => window.dispatchEvent(new Event("hero-video-ended"))}
       >
-        <source src="/herovideoZoom.mp4" type="video/mp4" />
+        <source src="/heroDesk.mp4" type="video/mp4" />
       </video>
       <motion.div
         aria-hidden="true"
