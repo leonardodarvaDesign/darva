@@ -12,6 +12,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 import Button from "@/src/components/ui/Button";
+import BookDemoModal from "@/src/components/sections/BookDemoModal";
 
 type CapabilityMedia =
   | {
@@ -49,10 +50,15 @@ const capabilities: Capability[] = [
       type: "image",
       src: "/workforce.svg",
       alt: "Workforce solution preview",
-      overlay: {
-        src: "/workforce-Perfil.svg",
-        alt: "Workforce profile preview",
-      },
+    },
+  },
+  {
+    title: "Team Member Profile",
+    icon: UserRound,
+    media: {
+      type: "image",
+      src: "/workforce-Perfil.svg",
+      alt: "Team member profile preview",
     },
   },
   {
@@ -62,10 +68,15 @@ const capabilities: Capability[] = [
       type: "image",
       src: "/Fleet.svg",
       alt: "Fleet solution preview",
-      overlay: {
-        src: "/Fleet-Vehiclepage.svg",
-        alt: "Fleet vehicle page preview",
-      },
+    },
+  },
+  {
+    title: "Vehicle Profile",
+    icon: Truck,
+    media: {
+      type: "image",
+      src: "/Fleet-Vehiclepage.svg",
+      alt: "Vehicle profile preview",
     },
   },
   {
@@ -99,6 +110,7 @@ const capabilities: Capability[] = [
 export default function SolutionsOverview() {
   const [activeIndex, setActiveIndex] = useState(0);
   const [previewCycle, setPreviewCycle] = useState(0);
+  const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
   const [revealedPreview, setRevealedPreview] = useState<{
     index: number;
     cycle: number;
@@ -128,19 +140,22 @@ export default function SolutionsOverview() {
 
   return (
     <section id="solutions" className="pt-16 pb-20 min-[45rem]:pt-[185px]">
-      <div className="mx-auto w-full max-w-[1175px] px-6">
+      <div className="mx-auto w-full max-w-[1126px] px-6">
+        <header className="mb-6">
+          <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary-dark">
+            Darva Web
+          </p>
+          <h2 className="mt-1 text-2xl font-bold leading-[1.08] text-foreground">
+            Manage your business in one place with our solutions.
+          </h2>
+          <p className="mt-1 text-base leading-6 text-muted">
+            From recruitment to finance, we have you covered.
+          </p>
+        </header>
+
         <div className="grid items-start gap-8 lg:grid-cols-[280px_minmax(0,1fr)] lg:gap-[42px]">
           <aside className="flex flex-col lg:min-h-[464px]">
-            <header>
-              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary-dark">
-                Desktop System
-              </p>
-              <h2 className="mt-2 text-2xl font-bold leading-[1.08] text-foreground">
-                Our Solutions
-              </h2>
-            </header>
-
-            <nav aria-label="Solutions" className="mt-4 flex flex-col gap-4">
+            <nav aria-label="Solutions" className="flex flex-col gap-4">
               {capabilities.map(({ title, icon: Icon }, index) => {
                 const isActive = index === activeIndex;
 
@@ -174,10 +189,11 @@ export default function SolutionsOverview() {
               </p>
               <div className="mt-4 flex flex-wrap gap-4">
                 <Button
-                  href="#contact"
+                  type="button"
+                  onClick={() => setIsDemoModalOpen(true)}
                   className="!max-h-none !min-h-10 !rounded-lg !px-4 !py-2"
                 >
-                  Book a Demo
+                  Book a Free Demo
                 </Button>
                 
               </div>
@@ -291,6 +307,10 @@ export default function SolutionsOverview() {
           */}
         </div>
       </div>
+      <BookDemoModal
+        isOpen={isDemoModalOpen}
+        onClose={() => setIsDemoModalOpen(false)}
+      />
     </section>
   );
 }

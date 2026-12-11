@@ -5,12 +5,16 @@ interface ButtonProps {
   children: ReactNode;
   href?: string;
   className?: string;
+  onClick?: () => void;
+  type?: "button" | "submit" | "reset";
 }
 
 export default function Button({
   children,
   href,
   className = "",
+  onClick,
+  type = "button",
 }: ButtonProps) {
   const styles = `
     ui-button
@@ -24,14 +28,14 @@ export default function Button({
 
   if (href) {
     return (
-      <a href={href} className={styles} style={{ color: "white" }}>
+      <a href={href} className={styles} onClick={onClick} style={{ color: "white" }}>
         {children}
       </a>
     );
   }
 
   return (
-    <button className={styles} style={{ color: "white" }}>
+    <button type={type} onClick={onClick} className={styles} style={{ color: "white" }}>
       {children}
     </button>
   );
