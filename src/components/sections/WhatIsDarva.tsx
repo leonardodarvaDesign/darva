@@ -1,7 +1,15 @@
 "use client";
 
 import Container from "@/src/components/ui/Container";
-import { ArrowDown } from "lucide-react";
+import {
+  ArrowDown,
+  FileCheck,
+  FolderOpen,
+  ReceiptPoundSterling,
+  Truck,
+  User,
+  type LucideIcon,
+} from "lucide-react";
 import { motion, useInView, useReducedMotion } from "motion/react";
 import { useRef, useState } from "react";
 
@@ -18,6 +26,15 @@ const SEGMENTS: { text: string; highlight?: boolean }[] = [
     text: "eliminating fragmented systems and bringing your entire business together.",
     highlight: true,
   },
+];
+
+// Números do bloco "Our Impact". Mude o texto entre aspas de `value` e `label`.
+const KPIS: { icon: LucideIcon; value: string; label: string }[] = [
+  { icon: User, value: "12.345+", label: "Workforce Managed" },
+  { icon: Truck, value: "12.345+", label: "Vehicles Managed" },
+  { icon: FileCheck, value: "12.345+", label: "Compliance Check" },
+  { icon: ReceiptPoundSterling, value: "12.345+", label: "Invoices Processed" },
+  { icon: FolderOpen, value: "12.345+", label: "Documents Managed" },
 ];
 
 // ============================================================================
@@ -40,6 +57,17 @@ const INTERVALO_ENTRE_TRECHOS = 0.45; // tempo entre um trecho e o próximo
 const DURACAO_DE_CADA_TRECHO = 0.7; // quanto tempo cada trecho leva para aparecer
 const DURACAO_MUDANCA_COR = 0.7; // cinza → preto e frases em negrito
 
+// --- Bloco "Our Impact" (KPIs) ---
+const FONTE_TITULO_KPIS_CELULAR = 16; // "OUR IMPACT"
+const FONTE_TITULO_KPIS_DESKTOP = 16;
+const FONTE_NUMERO_CELULAR = 24; // "12.345+"
+const FONTE_NUMERO_DESKTOP = 30;
+const FONTE_LEGENDA_CELULAR = 13; // "Workforce Managed"
+const FONTE_LEGENDA_DESKTOP = 16;
+const ESPERA_ANTES_DOS_KPIS = 0.2; // pausa depois que o texto terminou
+const INTERVALO_ENTRE_KPIS = 0.25; // tempo entre um card e o próximo
+const DURACAO_DE_CADA_KPI = 0.6; // quanto tempo cada card leva para aparecer
+
 // ============================================================================
 //  Daqui para baixo é o código da seção — não precisa mexer.
 // ============================================================================
@@ -58,12 +86,21 @@ function fluidSize(min: number, max: number) {
 
 export default function WhatIsDarva() {
   const ref = useRef<HTMLDivElement>(null);
+  const kpisRef = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { once: true, amount: 0.35 });
+  const kpisInView = useInView(kpisRef, { once: true, amount: 0.2 });
   const reduceMotion = useReducedMotion();
   const [textRevealed, setTextRevealed] = useState(false);
 
   const show = inView || !!reduceMotion;
   const highlighted = textRevealed || !!reduceMotion;
+  // Os KPIs só começam depois do texto e quando o bloco está visível na tela.
+  const showKpis = (textRevealed && kpisInView) || !!reduceMotion;
+  const kpiTransition = (delay: number) => ({
+    duration: reduceMotion ? 0 : DURACAO_DE_CADA_KPI,
+    delay: reduceMotion ? 0 : ESPERA_ANTES_DOS_KPIS + delay,
+    ease: "easeOut" as const,
+  });
   const lastIndex = SEGMENTS.length - 1;
 
   return (
@@ -73,10 +110,10 @@ export default function WhatIsDarva() {
       className="bg-white py-20 sm:py-28 lg:py-36"
     >
       <Container>
-        <div ref={ref} className="max-w-[880px]">
+        <div ref={ref} className="max-w-[1126px]">
           <motion.h2
             id="what-is-darva-title"
-            className="font-semibold uppercase tracking-[0.08em] text-primary"
+            className="font-bold uppercase text-[#202020]"
             style={{
               fontSize: fluidSize(FONTE_TITULO_CELULAR, FONTE_TITULO_DESKTOP),
             }}
@@ -143,22 +180,94 @@ export default function WhatIsDarva() {
             ))}
           </p>
 
-          <motion.a
-            href="#solutions"
-            className="mt-5 inline-flex items-center gap-2 text-sm font-medium text-[#202020] underline underline-offset-4 transition-colors hover:text-primary-dark sm:mt-6"
-            initial={{ opacity: 0, y: 8 }}
-            animate={show ? { opacity: 1, y: 0 } : { opacity: 0, y: 8 }}
-            transition={{
-              duration: reduceMotion ? 0 : 0.5,
-              delay: reduceMotion
-                ? 0
-                : SEGMENT_START + lastIndex * SEGMENT_STAGGER + 0.3,
-              ease: "easeOut",
+          
+        </div>
+
+        {/* Our Impact — 32px (mt-8) abaixo do bloco anterior */}
+        <div ref={kpisRef} className="mt-8">
+          <motion.h3
+            className="font-bold uppercase text-[#202020]"
+            style={{
+              fontSize: fluidSize(
+                FONTE_TITULO_KPIS_CELULAR,
+                FONTE_TITULO_KPIS_DESKTOP,
+              ),
             }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={showKpis ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+            transition={kpiTransition(0)}
           >
-            See Our Solutions
-            <ArrowDown size={16} aria-hidden="true" />
-          </motion.a>
+            Our Impact
+          </motion.h3>
+
+          {/*
+            Cada card tem a própria borda (as bordas vizinhas se sobrepõem com
+            margem -1px), assim a linha aparece junto com o card na animação.
+            Celular: 2 colunas (o último card ocupa a linha toda)
+            Tablet (≥768px): 3 colunas em cima, 2 embaixo
+            Desktop (≥1280px): 5 colunas
+          */}
+          <ul className="mt-3 grid grid-cols-2 pl-px pt-px sm:mt-4 md:grid-cols-6 xl:grid-cols-5">
+            {KPIS.map((kpi, index) => {
+              const Icon = kpi.icon;
+              return (
+                <motion.li
+                  key={kpi.label}
+                  className={[
+                    "-ml-px -mt-px flex flex-col justify-center gap-1 border border-[#d9d9d9] bg-white px-4 py-4 sm:px-5 sm:py-5 xl:px-4",
+                    // celular: último card ocupa as 2 colunas
+                    index === KPIS.length - 1 ? "col-span-2" : "",
+                    // tablet: 3 em cima (2/6 cada), 2 embaixo (3/6 cada)
+                    index < 3 ? "md:col-span-2" : "md:col-span-3",
+                    "xl:col-span-1",
+                  ].join(" ")}
+                  initial={{ opacity: 0, y: 16, filter: "blur(6px)" }}
+                  animate={
+                    showKpis
+                      ? { opacity: 1, y: 0, filter: "blur(0px)" }
+                      : { opacity: 0, y: 16, filter: "blur(6px)" }
+                  }
+                  transition={kpiTransition(0.2 + index * INTERVALO_ENTRE_KPIS)}
+                >
+                  <div className="flex items-center gap-2 whitespace-nowrap sm:gap-3">
+                    <Icon
+                      aria-hidden="true"
+                      strokeWidth={1.75}
+                      className="size-[1em] shrink-0 text-[#202020]"
+                      style={{
+                        fontSize: fluidSize(
+                          FONTE_NUMERO_CELULAR,
+                          FONTE_NUMERO_DESKTOP,
+                        ),
+                      }}
+                    />
+                    <span
+                      className="font-medium leading-none tracking-tight text-[#202020] tabular-nums"
+                      style={{
+                        fontSize: fluidSize(
+                          FONTE_NUMERO_CELULAR,
+                          FONTE_NUMERO_DESKTOP,
+                        ),
+                      }}
+                    >
+                      {kpi.value}
+                    </span>
+                  </div>
+                  <span
+                    className="mt-1 leading-snug text-[#6b6b6b]"
+                    style={{
+                      fontSize: fluidSize(
+                        FONTE_LEGENDA_CELULAR,
+                        FONTE_LEGENDA_DESKTOP,
+                      ),
+                    }}
+                  >
+                    {kpi.label}
+                  </span>
+                </motion.li>
+              );
+            })}
+          </ul>
         </div>
       </Container>
     </section>

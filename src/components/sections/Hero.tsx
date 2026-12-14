@@ -447,7 +447,7 @@ export default function Hero() {
         >
           Manage your team, fleet and beyond. All in one place
         </motion.p>
-        {/* CTA Buttons 
+        
         <motion.div
           initial={{ opacity: 0, y: 12 }}
           animate={
@@ -464,16 +464,16 @@ export default function Hero() {
             href="#contact"
             className="!min-w-[132px] !rounded-lg !px-6 !py-2.5"
           >
-            Get Started
+            Book a Free Demo
           </Button>
           <a
             href="#login"
             className="ui-button inline-flex min-w-[132px] items-center justify-center rounded-lg bg-white/90 px-6 py-2.5 text-sm font-semibold text-[#292929] transition-colors hover:bg-white"
           >
-            Login
+            Explore Solutions
           </a>
         </motion.div>
-        */}
+        
       </div>
     </section>
   );
