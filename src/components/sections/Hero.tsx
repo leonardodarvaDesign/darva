@@ -390,7 +390,17 @@ export default function Hero() {
         autoPlay
         muted
         playsInline
-        className="absolute inset-0 h-full w-full object-cover"
+        preload="auto"
+        className={[
+          "absolute inset-0 h-full w-full object-cover object-center",
+          // Telas estreitas/retrato (mobile e tablet em pé): o vídeo é 16:9 e o
+          // "cover" cortaria tablet, notebook e celular. Mostramos o quadro
+          // inteiro, um pouco acima do centro, deixando espaço para o texto.
+          "[@media(max-aspect-ratio:4/3)]:inset-auto [@media(max-aspect-ratio:4/3)]:left-0 [@media(max-aspect-ratio:4/3)]:top-[38%] [@media(max-aspect-ratio:4/3)]:-translate-y-1/2",
+          "[@media(max-aspect-ratio:4/3)]:aspect-video [@media(max-aspect-ratio:4/3)]:h-auto",
+          // Esfuma topo e base do quadro para fundir com o fundo preto.
+          "[@media(max-aspect-ratio:4/3)]:[mask-image:linear-gradient(to_bottom,transparent,#000_16%,#000_80%,transparent)]",
+        ].join(" ")}
         onEnded={() => window.dispatchEvent(new Event("hero-video-ended"))}
       >
         <source src="/heroDesk.mp4" type="video/mp4" />
@@ -408,7 +418,7 @@ export default function Hero() {
         }}
         className="pointer-events-none absolute inset-x-0 bottom-0 z-10 h-[82%] bg-linear-to-t from-[#0A2427]/95 via-[#58BAC5]/30 to-transparent"
       />
-      <div className="pointer-events-none absolute inset-x-0 bottom-[clamp(10rem,7vh,4.5rem)] z-20 mx-auto w-full max-w-[1128px] px-6">
+      <div className="pointer-events-none absolute inset-x-0 bottom-[clamp(2.5rem,18vh,10rem)] z-20 mx-auto w-full max-w-[1128px] px-6">
         <motion.h1
           initial={{ opacity: 0, y: 18 }}
           animate={
@@ -419,7 +429,7 @@ export default function Hero() {
             delay: videoEnded && !reduceMotion ? 2.1 : 0,
             ease: "easeOut",
           }}
-          className="text-3xl font-bold leading-tight text-white sm:text-6xl"
+          className="text-3xl font-bold leading-tight text-white sm:text-6xl [@media(max-height:500px)]:text-4xl"
         >
           From Logistics To Logistics
         </motion.h1>

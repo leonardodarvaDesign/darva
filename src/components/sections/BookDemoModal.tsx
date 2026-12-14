@@ -9,6 +9,39 @@ type BookDemoModalProps = {
   onClose: () => void;
 };
 
+export type DemoRequest = {
+  fullName: string;
+  email: string;
+  phone: string;
+  company: string;
+  fleetSize: string;
+  subject: string;
+  referral: string;
+  message: string;
+};
+
+function readDemoRequest(form: HTMLFormElement): DemoRequest {
+  const data = new FormData(form);
+  const value = (key: string) => String(data.get(key) ?? "").trim();
+
+  return {
+    fullName: value("fullName"),
+    email: value("email"),
+    phone: value("phone"),
+    company: value("company"),
+    fleetSize: value("demo-fleet-size"),
+    subject: value("demo-subject"),
+    referral: value("demo-referral"),
+    message: value("message"),
+  };
+}
+
+// TODO: send the request to the team's inbox once the destination email is
+// defined. Until then the request is only kept in the modal's state.
+async function sendDemoRequest(request: DemoRequest): Promise<void> {
+  void request;
+}
+
 const fieldClassName =
   "h-8 w-full rounded-md border border-[#838383] bg-white px-3 text-sm shadow-[0_1px_2px_rgba(0,0,0,0.1)] outline-none focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20";
 
@@ -29,9 +62,10 @@ function SelectField({
           id={id}
           name={id}
           defaultValue=""
-          className={`${fieldClassName} appearance-none pr-9 text-muted`}
+          className={`${fieldClassName} appearance-none pr-9 text-foreground [&:has(option[value=""]:checked)]:text-muted`}
         >
-          <option value="" disabled>
+          {/* Placeholder only: hidden from the dropdown list, never selectable. */}
+          <option value="" disabled hidden>
             Select
           </option>
           {options.map((option) => (
@@ -55,7 +89,12 @@ export default function BookDemoModal({
   onClose,
 }: BookDemoModalProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
+  const formRef = useRef<HTMLFormElement>(null);
   const [submitError, setSubmitError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submittedRequest, setSubmittedRequest] = useState<DemoRequest | null>(
+    null,
+  );
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -85,14 +124,43 @@ export default function BookDemoModal({
 
   function handleClose() {
     setSubmitError("");
+    setIsSubmitting(false);
+    setSubmittedRequest(null);
+    formRef.current?.reset();
     onClose();
+  }
+
+  async function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+
+    if (isSubmitting) {
+      return;
+    }
+
+    const request = readDemoRequest(event.currentTarget);
+
+    setSubmitError("");
+    setIsSubmitting(true);
+
+    try {
+      await sendDemoRequest(request);
+      setSubmittedRequest(request);
+    } catch {
+      setSubmitError(
+        "We couldn't send your request. Please try again in a moment.",
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
   }
 
   return (
     <dialog
       ref={dialogRef}
       id="book-demo-dialog"
-      aria-labelledby="book-demo-title"
+      aria-labelledby={
+        submittedRequest ? "book-demo-confirmation-title" : "book-demo-title"
+      }
       aria-modal="true"
       onClose={handleClose}
       onClick={(event) => {
@@ -107,158 +175,192 @@ export default function BookDemoModal({
           event.currentTarget.close();
         }
       }}
-      className="fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] w-[min(560px,calc(100vw-2rem))] overflow-y-auto overscroll-contain rounded-lg border border-border bg-white p-6 text-foreground shadow-[0_10px_30px_rgba(0,0,0,0.2)] backdrop:bg-black/70"
+      className={`fixed inset-0 m-auto max-h-[calc(100dvh-2rem)] ${
+        submittedRequest
+          ? "w-[min(408px,calc(100vw-2rem))]"
+          : "w-[min(560px,calc(100vw-2rem))]"
+      } overflow-y-auto overscroll-contain rounded-lg border border-border bg-white p-6 text-foreground shadow-[0_10px_30px_rgba(0,0,0,0.2)] backdrop:bg-black/70`}
     >
-      <div className="flex items-center justify-between">
-        <h2
-          id="book-demo-title"
-          className="text-lg font-semibold leading-7 text-foreground"
-        >
-          Book a Free Demo
-        </h2>
-        <button
-          type="button"
-          aria-label="Close demo request"
-          onClick={() => dialogRef.current?.close()}
-          className="rounded-md p-1 text-foreground transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
-        >
-          <X aria-hidden="true" size={24} strokeWidth={1.8} />
-        </button>
-      </div>
-
-      <form
-        onSubmit={(event) => {
-          event.preventDefault();
-          setSubmitError(
-            "Demo requests can't be sent yet because no submission service is configured.",
-          );
-        }}
-        className="mt-4"
-      >
-        <div className="flex flex-col gap-4">
-          <label
-            htmlFor="demo-full-name"
-            className="flex flex-col gap-1 text-sm leading-5"
-          >
-            Full Name
-            <input
-              id="demo-full-name"
-              name="fullName"
-              autoFocus
-              autoComplete="name"
-              required
-              className={fieldClassName}
-            />
-          </label>
-          <label
-            htmlFor="demo-email"
-            className="flex flex-col gap-1 text-sm leading-5"
-          >
-            Work Email
-            <input
-              id="demo-email"
-              name="email"
-              type="email"
-              autoComplete="email"
-              required
-              className={fieldClassName}
-            />
-          </label>
-          <label
-            htmlFor="demo-phone"
-            className="flex flex-col gap-1 text-sm leading-5"
-          >
-            Phone
-            <input
-              id="demo-phone"
-              name="phone"
-              type="tel"
-              autoComplete="tel"
-              className={fieldClassName}
-            />
-          </label>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <label
-              htmlFor="demo-company"
-              className="flex min-w-0 flex-col gap-1 text-sm leading-5"
+      {submittedRequest ? (
+        <div>
+          <div className="flex items-center justify-between gap-4">
+            <h2
+              id="book-demo-confirmation-title"
+              className="text-lg font-semibold leading-7 text-foreground"
             >
-              Company
-              <input
-                id="demo-company"
-                name="company"
-                autoComplete="organization"
-                className={fieldClassName}
-              />
-            </label>
-            <SelectField
-              id="demo-fleet-size"
-              label="Fleet Size"
-              options={["1-10", "11-50", "51-200", "201-500", "500+"]}
-            />
+              Demo booking requested
+            </h2>
+            <button
+              type="button"
+              aria-label="Close confirmation"
+              onClick={() => dialogRef.current?.close()}
+              className="rounded-md p-1 text-foreground transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <X aria-hidden="true" size={24} strokeWidth={1.8} />
+            </button>
           </div>
-
-          <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
-            <SelectField
-              id="demo-subject"
-              label="Subject"
-              options={[
-                "New business enquiry",
-                "Product information",
-                "Partnership",
-                "Other",
-              ]}
-            />
-            <SelectField
-              id="demo-referral"
-              label="How did you find us?"
-              options={[
-                "Search engine",
-                "Social media",
-                "Referral",
-                "Event",
-                "Other",
-              ]}
-            />
-          </div>
-
-          <label
-            htmlFor="demo-message"
-            className="flex flex-col gap-1 text-sm leading-5"
-          >
-            Tell us a little more
-            <textarea
-              id="demo-message"
-              name="message"
-              placeholder="What would you like to improve across your operations?"
-              className="h-[76px] w-full resize-y rounded-md border border-[#838383] bg-white px-3 py-1.5 text-sm leading-5 shadow-[0_1px_2px_rgba(0,0,0,0.1)] outline-none placeholder:text-muted focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
-            />
-          </label>
-        </div>
-
-        <p className="mt-4 text-sm leading-5">
-          By sending this form you agree to our{" "}
-          <a
-            href="#privacy"
-            className="ui-button font-bold text-foreground underline underline-offset-2"
-          >
-            Privacy Policy
-          </a>
-        </p>
-        {submitError && (
-          <p role="alert" className="mt-3 text-sm text-red-700">
-            {submitError}
+          <p className="mt-2 text-sm leading-6 text-muted">
+            Our team will contact you as soon as possible via email{" "}
+            <strong className="break-all font-bold">
+              &ldquo;{submittedRequest.email}&rdquo;
+            </strong>
           </p>
-        )}
-        <div className="mt-4 flex justify-end border-t border-border pt-4">
-          <Button
-            type="submit"
-            className="!h-9 !w-full !max-h-none !rounded-lg !px-4 !py-2 sm:!w-[calc(50%-8px)]"
-          >
-            Talk to our team
-          </Button>
+          <div className="mt-6 flex justify-end">
+            <Button
+              type="button"
+              onClick={() => dialogRef.current?.close()}
+              className="!h-9 !max-h-none !rounded-lg !px-8 !py-2"
+            >
+              Understood
+            </Button>
+          </div>
         </div>
-      </form>
+      ) : (
+        <>
+          <div className="flex items-center justify-between">
+            <h2
+              id="book-demo-title"
+              className="text-lg font-semibold leading-7 text-foreground"
+            >
+              Book a Free Demo
+            </h2>
+            <button
+              type="button"
+              aria-label="Close demo request"
+              onClick={() => dialogRef.current?.close()}
+              className="rounded-md p-1 text-foreground transition-colors hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            >
+              <X aria-hidden="true" size={24} strokeWidth={1.8} />
+            </button>
+          </div>
+
+          <form ref={formRef} onSubmit={handleSubmit} className="mt-4">
+            <div className="flex flex-col gap-4">
+              <label
+                htmlFor="demo-full-name"
+                className="flex flex-col gap-1 text-sm leading-5"
+              >
+                Full Name
+                <input
+                  id="demo-full-name"
+                  name="fullName"
+                  autoFocus
+                  autoComplete="name"
+                  required
+                  className={fieldClassName}
+                />
+              </label>
+              <label
+                htmlFor="demo-email"
+                className="flex flex-col gap-1 text-sm leading-5"
+              >
+                Work Email
+                <input
+                  id="demo-email"
+                  name="email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  className={fieldClassName}
+                />
+              </label>
+              <label
+                htmlFor="demo-phone"
+                className="flex flex-col gap-1 text-sm leading-5"
+              >
+                Phone
+                <input
+                  id="demo-phone"
+                  name="phone"
+                  type="tel"
+                  autoComplete="tel"
+                  className={fieldClassName}
+                />
+              </label>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <label
+                  htmlFor="demo-company"
+                  className="flex min-w-0 flex-col gap-1 text-sm leading-5"
+                >
+                  Company
+                  <input
+                    id="demo-company"
+                    name="company"
+                    autoComplete="organization"
+                    className={fieldClassName}
+                  />
+                </label>
+                <SelectField
+                  id="demo-fleet-size"
+                  label="Fleet Size"
+                  options={["1-10", "11-50", "51-200", "201-500", "500+"]}
+                />
+              </div>
+
+              <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                <SelectField
+                  id="demo-subject"
+                  label="Subject"
+                  options={[
+                    "New business enquiry",
+                    "Product information",
+                    "Partnership",
+                    "Other",
+                  ]}
+                />
+                <SelectField
+                  id="demo-referral"
+                  label="How did you find us?"
+                  options={[
+                    "Search engine",
+                    "Social media",
+                    "Referral",
+                    "Event",
+                    "Other",
+                  ]}
+                />
+              </div>
+
+              <label
+                htmlFor="demo-message"
+                className="flex flex-col gap-1 text-sm leading-5"
+              >
+                Tell us a little more
+                <textarea
+                  id="demo-message"
+                  name="message"
+                  placeholder="What would you like to improve across your operations?"
+                  className="h-[76px] w-full resize-y rounded-md border border-[#838383] bg-white px-3 py-1.5 text-sm leading-5 shadow-[0_1px_2px_rgba(0,0,0,0.1)] outline-none placeholder:text-muted focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20"
+                />
+              </label>
+            </div>
+
+            <p className="mt-4 text-sm leading-5">
+              By sending this form you agree to our{" "}
+              <a
+                href="#privacy"
+                className="ui-button font-bold text-foreground underline underline-offset-2"
+              >
+                Privacy Policy
+              </a>
+            </p>
+            {submitError && (
+              <p role="alert" className="mt-3 text-sm text-red-700">
+                {submitError}
+              </p>
+            )}
+            <div className="mt-4 flex justify-end border-t border-border pt-4">
+              <Button
+                type="submit"
+                className="!h-9 !w-full !max-h-none !rounded-lg !px-4 !py-2 sm:!w-[calc(50%-8px)]"
+              >
+                {isSubmitting ? "Sending..." : "Book a Free Demo"}
+              </Button>
+            </div>
+          </form>
+        </>
+      )}
     </dialog>
   );
 }

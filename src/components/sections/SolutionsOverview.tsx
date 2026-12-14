@@ -164,7 +164,7 @@ export default function SolutionsOverview() {
             <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary-dark">
               Darva Web
             </p>
-            <h2 className="mt-1 text-2xl font-bold leading-[1.08] text-foreground">
+            <h2 className="mt-1 text-3xl font-bold leading-[1.08] text-foreground">
               Manage your business in one place with our solutions.
             </h2>
             <p className="mt-1 text-base leading-6 text-muted">

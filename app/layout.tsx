@@ -6,6 +6,8 @@ import "./globals.css";
 const inter = Inter({
   variable: "--font-inter",
   subsets: ["latin"],
+  // Itálico real (em vez de sintetizado) para a seção "What is DARVA?".
+  style: ["normal", "italic"],
 });
 
 export const metadata: Metadata = {
