@@ -128,7 +128,7 @@ export default function AppShowcase() {
         <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,550px)_minmax(0,1fr)] lg:gap-20">
           {/* Phone preview */}
           <div className="order-2 flex flex-col items-center lg:order-1">
-            <div className="relative flex w-full justify-center overflow-hidden rounded-[28px] bg-gradient-to-b from-[#5ecbd3] via-[#c9eef0] to-white/0 px-6 pt-7 pb-10 lg:min-h-[676px]">
+            <div className="relative flex w-full justify-center overflow-hidden  px-6 pt-7 pb-10 lg:min-h-[676px]">
               <div
                 aria-hidden="true"
                 className="absolute left-1/2 top-1/2 size-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/40 blur-3xl"
