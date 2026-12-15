@@ -171,6 +171,13 @@ export default function SolutionsOverview() {
               From recruitment to finance, we have you covered.
             </p>
           </div>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <a
+            href="#login"
+            className="ui-button inline-flex min-w-[132px] items-center justify-center rounded-lg bg-gray-300 px-6 py-2.5 text-sm font-semibold text-[#292929] transition-colors hover:bg-gray-200 "
+          >
+            See More
+          </a>
           <Button
             type="button"
             onClick={() => setIsDemoModalOpen(true)}
@@ -178,6 +185,7 @@ export default function SolutionsOverview() {
           >
             Book a Free Demo
           </Button>
+          </div>
         </header>
 
         {/* Tabs: a row on desktop, a horizontal scroll carousel on mobile */}

@@ -12,7 +12,7 @@ export default function Container({
 }: ContainerProps) {
   return (
     <div
-      className={`mx-auto w-full max-w-[1120px] px-6 ${className}`}
+      className={`mx-auto w-full max-w-[1126px] px-6 ${className}`}
     >
       {children}
     </div>
