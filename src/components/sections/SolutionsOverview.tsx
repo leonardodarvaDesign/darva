@@ -192,7 +192,7 @@ export default function SolutionsOverview() {
         <nav
           ref={tabsRef}
           aria-label="Solutions"
-          className="relative -mx-6 mt-10 flex snap-x snap-mandatory items-center gap-2 overflow-x-auto px-6 py-2 [scrollbar-width:none] lg:mt-14 xl:mx-0 xl:justify-between xl:overflow-visible xl:px-0 [&::-webkit-scrollbar]:hidden"
+          className="relative -mx-6 mt-4 flex snap-x snap-mandatory items-center gap-2 overflow-x-auto px-6 py-2 [scrollbar-width:none] lg:mt-4 xl:mx-0 xl:justify-between xl:overflow-visible xl:px-0 [&::-webkit-scrollbar]:hidden"
         >
           {capabilities.map(({ title, icon: Icon }, index) => {
             const isActive = index === activeIndex;
@@ -242,7 +242,7 @@ export default function SolutionsOverview() {
               className="w-full "
             />
           ) : (
-            <div className="relative aspect-[805/464] min-w-0 overflow-hidden rounded-2xl bg-white shadow-[0_4px_12px_rgba(0,0,0,0.16)] sm:rounded-3xl">
+            <div className="relative aspect-[805/464] min-w-0 overflow-hidden rounded-2xl bg-white shadow-[0_12px_32px_rgba(32,32,32,0.14)] sm:rounded-3xl">
               <Image
                 src={activeCapability.media.src}
                 alt={activeCapability.media.alt}
@@ -283,7 +283,7 @@ export default function SolutionsOverview() {
                 )}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-10 rounded-2xl border-4 border-primary sm:rounded-3xl sm:border-[6px]"
+                className="pointer-events-none absolute inset-0 z-10 rounded-2xl border-4 border-[#202020] sm:rounded-3xl"
               />
             </div>
           )}

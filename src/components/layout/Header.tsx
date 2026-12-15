@@ -100,24 +100,55 @@
 import Button from "@/src/components/ui/Button";
 import Image from "next/image";
 import Link from "next/link";
-import { motion } from "motion/react";
+import { usePathname } from "next/navigation";
+import { Menu, X } from "lucide-react";
+import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 
+// Links do menu. "/#..." leva a uma seção da home (funciona de qualquer página);
+// "/web" e "/mobile" são páginas próprias.
 const navigation = [
-  { label: "Solutions", href: "#solutions" },
-  { label: "Pricing", href: "#pricing" },
-  { label: "About Us", href: "#about" },
-  { label: "Contact Us", href: "#contact" },
+  
+  { label: "Web", href: "/web" },
+  { label: "Mobile", href: "/mobile" },
+  { label: "Pricing", href: "/#pricing" },
+  { label: "About Us", href: "/#about" },
+  { label: "Contact Us", href: "/#contact" },
 ];
 
 export default function Header() {
-  const [isVisible, setIsVisible] = useState(false);
+  const pathname = usePathname();
+  const isHome = pathname === "/";
+  const [videoEnded, setVideoEnded] = useState(false);
+  // Menu do celular/tablet (telas menores que 1024px).
+  const [menuOpen, setMenuOpen] = useState(false);
+  // Na home o header espera o vídeo da hero terminar; nas outras páginas
+  // aparece direto.
+  const isVisible = !isHome || videoEnded;
 
   useEffect(() => {
-    const revealHeader = () => setIsVisible(true);
+    const revealHeader = () => setVideoEnded(true);
     window.addEventListener("hero-video-ended", revealHeader);
     return () => window.removeEventListener("hero-video-ended", revealHeader);
   }, []);
+
+  // Fecha o menu com a tecla Esc ou quando a tela passa a ser larga (≥1024px).
+  useEffect(() => {
+    if (!menuOpen) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMenuOpen(false);
+    };
+    const desktop = window.matchMedia("(min-width: 1024px)");
+    const onResize = () => {
+      if (desktop.matches) setMenuOpen(false);
+    };
+    window.addEventListener("keydown", onKey);
+    desktop.addEventListener("change", onResize);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      desktop.removeEventListener("change", onResize);
+    };
+  }, [menuOpen]);
 
   return (
     <motion.header
@@ -139,35 +170,97 @@ export default function Header() {
             width={239}
             height={32}
             loading="eager"
-            className="h-auto w-[clamp(170px,10vw,240px)]"
+            className="h-auto w-[clamp(140px,10vw,240px)]"
           
           />
         </Link>
 
         <nav aria-label="Main navigation" className="flex items-center gap-1 sm:gap-2 lg:gap-5">
-          {navigation.map((item) => (
-            <a
-              key={item.label}
-              href={item.href}
-              className="ui-button hidden rounded-md px-2 py-2 text-sm font-regular text-white/75 transition-colors hover:text-white md:inline-flex lg:px-3"
-            >
-              {item.label}
-            </a>
-          ))}
+          {navigation.map((item) => {
+            const isActive = pathname === item.href;
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                aria-current={isActive ? "page" : undefined}
+                className={[
+                  "ui-button hidden rounded-md px-2 py-2 text-sm font-regular transition-colors hover:text-white lg:inline-flex lg:px-3",
+                  isActive ? "text-white" : "text-white/75",
+                ].join(" ")}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
           <a
-            href="#login"
-            className="ui-button hidden rounded-md px-2 py-2 text-sm font-Regular text-white/75 transition-colors hover:text-white md:inline-flex lg:px-3 hover:bg-white/10"
+            href="/#login"
+            className="ui-button hidden rounded-md px-2 py-2 text-sm font-Regular text-white/75 transition-colors hover:text-white lg:inline-flex lg:px-3 hover:bg-white/10"
           >
             Login
           </a>
           <Button
-            href="#contact"
-            className="!max-h-none !min-h-8 !rounded-xl !px-3 !text-sm sm:!min-h-8 sm:!px-5 sm:!text-sm lg:!px-7"
+            href="/#contact"
+            className="!max-h-none !min-h-8 shrink-0 whitespace-nowrap !rounded-xl !px-3 !text-sm sm:!min-h-8 sm:!px-5 sm:!text-sm lg:!px-7"
           >
             See Plans
           </Button>
+          <button
+            type="button"
+            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-expanded={menuOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setMenuOpen((open) => !open)}
+            className="inline-flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-xl text-white transition-colors hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-primary lg:hidden"
+          >
+            {menuOpen ? <X size={22} /> : <Menu size={22} />}
+          </button>
         </nav>
       </div>
+
+      {/* Menu do celular/tablet: abre abaixo da barra, dentro do próprio header */}
+      <AnimatePresence initial={false}>
+        {menuOpen && (
+          <motion.nav
+            id="mobile-menu"
+            aria-label="Mobile navigation"
+            initial={{ height: 0, opacity: 0 }}
+            animate={{ height: "auto", opacity: 1 }}
+            exit={{ height: 0, opacity: 0 }}
+            transition={{ duration: 0.3, ease: "easeInOut" }}
+            className="overflow-hidden lg:hidden"
+          >
+            <ul className="border-t border-white/10 px-3 pt-2 pb-4 sm:px-5">
+              {navigation.map((item) => {
+                const isActive = pathname === item.href;
+                return (
+                  <li key={item.label}>
+                    <Link
+                      href={item.href}
+                      aria-current={isActive ? "page" : undefined}
+                      onClick={() => setMenuOpen(false)}
+                      className={[
+                        "flex rounded-lg px-3 py-3 text-base transition-colors hover:bg-white/10 hover:text-white",
+                        isActive ? "bg-white/10 text-white" : "text-white/80",
+                      ].join(" ")}
+                    >
+                      {item.label}
+                    </Link>
+                  </li>
+                );
+              })}
+              <li className="mt-2 border-t border-white/10 pt-2">
+                <a
+                  href="/#login"
+                  onClick={() => setMenuOpen(false)}
+                  className="flex rounded-lg px-3 py-3 text-base text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                >
+                  Login
+                </a>
+              </li>
+            </ul>
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </motion.header>
   );
 }

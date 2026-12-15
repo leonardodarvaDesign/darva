@@ -10,8 +10,13 @@ import {
   User,
   type LucideIcon,
 } from "lucide-react";
-import { motion, useInView, useReducedMotion } from "motion/react";
-import { useRef, useState } from "react";
+import {
+  animate,
+  motion,
+  useInView,
+  useReducedMotion,
+} from "motion/react";
+import { useEffect, useRef, useState } from "react";
 
 // O texto é revelado trecho a trecho. Os trechos com `highlight` ficam em
 // bold itálico depois que todo o texto terminou de aparecer.
@@ -67,6 +72,10 @@ const FONTE_LEGENDA_DESKTOP = 16;
 const ESPERA_ANTES_DOS_KPIS = 0.2; // pausa depois que o texto terminou
 const INTERVALO_ENTRE_KPIS = 0.25; // tempo entre um card e o próximo
 const DURACAO_DE_CADA_KPI = 0.6; // quanto tempo cada card leva para aparecer
+const DURACAO_CONTAGEM = 1.8; // quanto tempo o número leva contando de 0 até o valor
+
+// --- Cores (fundo escuro, continuando o tom final da hero) ---
+const COR_FUNDO = "#0A2427";
 
 // ============================================================================
 //  Daqui para baixo é o código da seção — não precisa mexer.
@@ -107,13 +116,14 @@ export default function WhatIsDarva() {
     <section
       id="what-is-darva"
       aria-labelledby="what-is-darva-title"
-      className="bg-white py-20 sm:py-28 lg:py-36"
+      className="py-20 sm:py-28 lg:py-36"
+      style={{ backgroundColor: COR_FUNDO }}
     >
       <Container>
         <div ref={ref} className="max-w-[1126px]">
           <motion.h2
             id="what-is-darva-title"
-            className="text-sm font-semibold uppercase tracking-[0.14em] text-primary-dark"
+            className="text-sm font-semibold uppercase tracking-[0.14em] text-primary"
             style={{
               fontSize: fluidSize(FONTE_TITULO_CELULAR, FONTE_TITULO_DESKTOP),
             }}
@@ -132,8 +142,8 @@ export default function WhatIsDarva() {
               "mt-3 leading-[1.4] tracking-[-0.01em] sm:mt-4",
               "transition-colors ease-out",
               highlighted
-                ? "not-italic text-[#202020]"
-                : "italic text-[#838383]",
+                ? "not-italic text-white"
+                : "italic text-white/55",
             ].join(" ")}
             style={{
               fontSize: fluidSize(FONTE_TEXTO_CELULAR, FONTE_TEXTO_DESKTOP),
@@ -186,7 +196,7 @@ export default function WhatIsDarva() {
         {/* Our Impact — 32px (mt-8) abaixo do bloco anterior */}
         <div ref={kpisRef} className="mt-8">
           <motion.h3
-            className="text-sm font-semibold uppercase tracking-[0.14em] text-primary-dark"
+            className="text-sm font-semibold uppercase tracking-[0.14em] text-primary"
             style={{
               fontSize: fluidSize(
                 FONTE_TITULO_KPIS_CELULAR,
@@ -214,7 +224,7 @@ export default function WhatIsDarva() {
                 <motion.li
                   key={kpi.label}
                   className={[
-                    "-ml-px -mt-px flex flex-col justify-center gap-1 border border-[#d9d9d9] bg-white px-4 py-4 sm:px-5 sm:py-5 xl:px-4 hover:bg-[#f9f9f9] cursor-pointer",
+                    "-ml-px -mt-px flex flex-col justify-center gap-1 border border-white/35 px-4 py-4 transition-colors sm:px-5 sm:py-5 xl:px-4 hover:bg-white/5",
                     // celular: último card ocupa as 2 colunas
                     index === KPIS.length - 1 ? "col-span-2" : "",
                     // tablet: 3 em cima (2/6 cada), 2 embaixo (3/6 cada)
@@ -233,7 +243,7 @@ export default function WhatIsDarva() {
                     <Icon
                       aria-hidden="true"
                       strokeWidth={1.75}
-                      className="size-[1em] shrink-0 text-[#202020]"
+                      className="size-[1em] shrink-0 text-white"
                       style={{
                         fontSize: fluidSize(
                           FONTE_NUMERO_CELULAR,
@@ -242,7 +252,7 @@ export default function WhatIsDarva() {
                       }}
                     />
                     <span
-                      className="font-medium leading-none tracking-tight text-[#202020] tabular-nums"
+                      className="font-medium leading-none tracking-tight text-white tabular-nums"
                       style={{
                         fontSize: fluidSize(
                           FONTE_NUMERO_CELULAR,
@@ -250,11 +260,20 @@ export default function WhatIsDarva() {
                         ),
                       }}
                     >
-                      {kpi.value}
+                      <CountUp
+                        value={kpi.value}
+                        start={showKpis}
+                        delay={
+                          ESPERA_ANTES_DOS_KPIS +
+                          0.2 +
+                          index * INTERVALO_ENTRE_KPIS
+                        }
+                        instant={!!reduceMotion}
+                      />
                     </span>
                   </div>
                   <span
-                    className="mt-1 leading-snug text-[#6b6b6b]"
+                    className="mt-1 leading-snug text-white/75"
                     style={{
                       fontSize: fluidSize(
                         FONTE_LEGENDA_CELULAR,
@@ -271,5 +290,64 @@ export default function WhatIsDarva() {
         </div>
       </Container>
     </section>
+  );
+}
+
+// Conta de 0 até o número de `value` (ex.: "12.345+" → 0, 1.204, … 12.345+).
+// Mantém o mesmo separador de milhar e o texto antes/depois do número.
+function CountUp({
+  value,
+  start,
+  delay,
+  instant,
+}: {
+  value: string;
+  start: boolean;
+  delay: number;
+  instant: boolean;
+}) {
+  const match = value.match(/^(\D*)(\d[\d.,]*)(\D*)$/);
+  const prefix = match?.[1] ?? "";
+  const numberText = match?.[2] ?? "";
+  const suffix = match?.[3] ?? "";
+  const separator = numberText.match(/[.,]/)?.[0] ?? "";
+  const target = Number(numberText.replace(/[.,]/g, "")) || 0;
+  const [current, setCurrent] = useState(0);
+
+  useEffect(() => {
+    if (!start || instant || !match) return;
+    const controls = animate(0, target, {
+      duration: DURACAO_CONTAGEM,
+      delay,
+      ease: "easeOut",
+      onUpdate: (latest) => setCurrent(Math.round(latest)),
+    });
+    return () => controls.stop();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [start, instant, target, delay]);
+
+  // Valor fora do padrão (sem número): mostra o texto como está.
+  if (!match) return <>{value}</>;
+
+  const format = (n: number) =>
+    separator
+      ? String(n).replace(/\B(?=(\d{3})+(?!\d))/g, separator)
+      : String(n);
+  const shown = instant ? target : current;
+
+  return (
+    // O valor final fica invisível por baixo, reservando a largura, para o
+    // card não "pular" enquanto os dígitos crescem.
+    <span className="inline-grid">
+      <span className="sr-only">{value}</span>
+      <span aria-hidden="true" className="invisible col-start-1 row-start-1">
+        {value}
+      </span>
+      <span aria-hidden="true" className="col-start-1 row-start-1">
+        {prefix}
+        {format(shown)}
+        {suffix}
+      </span>
+    </span>
   );
 }
