@@ -170,7 +170,7 @@ export default function FAQ() {
           </motion.p>
           <motion.h2
             id="faq-title"
-            className="mt-1 font-bold leading-[1.1] tracking-[-0.02em] text-[#202020]"
+            className="mt-1 font-display font-normal leading-[1.1] tracking-[-0.01em] text-[#202020]"
             style={{
               fontSize: fluidSize(FONTE_TITULO_CELULAR, FONTE_TITULO_DESKTOP),
             }}

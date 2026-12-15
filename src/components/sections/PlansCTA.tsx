@@ -22,7 +22,7 @@ export default function PlansCTA() {
           <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary">
             Built by logistics people
           </p>
-          <h2 className="mt-4 text-4xl font-semibold leading-tight sm:text-6xl">
+          <h2 className="mt-4 font-display text-4xl font-normal leading-tight sm:text-6xl">
             To Logistics
             <br />
             from Logistics

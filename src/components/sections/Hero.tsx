@@ -434,7 +434,7 @@ export default function Hero() {
             delay: videoEnded && !reduceMotion ? 2.1 : 0,
             ease: "easeOut",
           }}
-          className="text-3xl font-bold leading-tight text-white sm:text-6xl [@media(max-height:500px)]:text-4xl"
+          className="font-display text-3xl font-normal leading-tight text-white sm:text-6xl [@media(max-height:500px)]:text-4xl"
         >
           From Logistics To Logistics
         </motion.h1>

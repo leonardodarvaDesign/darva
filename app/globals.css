@@ -26,7 +26,8 @@
   --color-muted: var(--muted);
   --color-border: var(--border);
 
-  --font-sans: var(--font-inter);
+  --font-sans: var(--font-stack-sans), system-ui, sans-serif;
+  --font-display: var(--font-momo-display), var(--font-stack-sans), sans-serif;
 }
 
 * {
@@ -40,8 +41,7 @@ html {
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
-  font-family: var(--font-inter), sans-serif;
+  font-family: var(--font-stack-sans), system-ui, sans-serif;
   margin: 0;
 }
 

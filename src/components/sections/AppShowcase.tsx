@@ -208,7 +208,7 @@ export default function AppShowcase() {
               <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary-dark">
                 Darva App
               </p>
-              <h2 className="mt-1 max-w-[480px] text-2xl font-bold leading-[1.15] text-foreground sm:text-[32px]">
+              <h2 className="mt-1 max-w-[480px] font-display text-2xl font-normal leading-[1.15] text-foreground sm:text-[32px]">
                 Everything your contractors need in one app
               </h2>
               <p className="mt-2 max-w-[480px] text-base leading-6 text-muted">

@@ -164,7 +164,7 @@ export default function SolutionsOverview() {
             <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary-dark">
               Darva Web
             </p>
-            <h2 className="mt-1 text-3xl font-bold leading-[1.08] text-foreground">
+            <h2 className="mt-1 font-display text-3xl font-normal leading-[1.08] text-foreground">
               Transform the way you manage logistics
             </h2>
             <p className="mt-1 text-base leading-6 text-muted">
@@ -174,7 +174,7 @@ export default function SolutionsOverview() {
           <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
           <a
             href="#login"
-            className="ui-button inline-flex min-w-[132px] items-center justify-center rounded-lg bg-gray-300 px-6 py-2.5 text-sm font-semibold text-[#292929] transition-colors hover:bg-gray-200 "
+            className="ui-button inline-flex min-w-[132px] items-center justify-center rounded-lg bg-gray-100 px-6 py-2.5 text-sm font-semibold text-[#292929] transition-colors hover:bg-gray-200 "
           >
             See More
           </a>
@@ -227,7 +227,7 @@ export default function SolutionsOverview() {
           })}
         </nav>
 
-        <div className="mt-6">
+        <div className="mt-2">
           {activeCapability.media.type === "video" ? (
             <video
               key={activeCapability.title}

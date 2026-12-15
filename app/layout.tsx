@@ -1,13 +1,19 @@
 
 import type { Metadata } from "next";
-import { Inter } from "next/font/google";
+import { Momo_Trust_Display, Stack_Sans_Text } from "next/font/google";
 import "./globals.css";
 
-const inter = Inter({
-  variable: "--font-inter",
+// Fonte do texto do site inteiro (a mesma usada pela MEVA).
+const stackSansText = Stack_Sans_Text({
+  variable: "--font-stack-sans",
   subsets: ["latin"],
-  // Itálico real (em vez de sintetizado) para a seção "What is DARVA?".
-  style: ["normal", "italic"],
+});
+
+// Fonte dos títulos grandes (classe `font-display`). Só existe no peso 400.
+const momoTrustDisplay = Momo_Trust_Display({
+  variable: "--font-momo-display",
+  subsets: ["latin"],
+  weight: "400",
 });
 
 export const metadata: Metadata = {
@@ -23,7 +29,9 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en">
-      <body className={`${inter.variable} antialiased`}>
+      <body
+        className={`${stackSansText.variable} ${momoTrustDisplay.variable} antialiased`}
+      >
         {children}
       </body>
     </html>
