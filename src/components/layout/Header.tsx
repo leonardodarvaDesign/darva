@@ -105,8 +105,9 @@ import { useEffect, useState } from "react";
 
 const navigation = [
   { label: "Solutions", href: "#solutions" },
-  { label: "About", href: "#about" },
-  { label: "Contact", href: "#contact" },
+  { label: "Pricing", href: "#pricing" },
+  { label: "About Us", href: "#about" },
+  { label: "Contact Us", href: "#contact" },
 ];
 
 export default function Header() {
@@ -128,17 +129,17 @@ export default function Header() {
       style={{ pointerEvents: isVisible ? "auto" : "none" }}
       aria-hidden={!isVisible}
       inert={!isVisible}
-      className="fixed left-1/2 top-4 z-50 mx-auto w-[calc(100%-2rem)] max-w-[1128px] -translate-x-1/2 rounded-[48px] border border-white/10 bg-[#202020]/90 shadow-[0_8px_24px_rgba(0,0,0,0.4)] backdrop-blur-3xl"
+      className="fixed left-1/2 top-4 z-50 mx-auto w-[calc(100%-2rem)] max-w-[1126px] -translate-x-1/2 rounded-[24px] border border-white/10 bg-[#202020]/90 shadow-[0_8px_24px_rgba(0,0,0,0.4)] backdrop-blur-3xl"
     >
-      <div className="flex h-16 items-center justify-between gap-3 px-3 sm:h-[76px] sm:px-5 lg:px-8">
+      <div className="flex h-16 items-center justify-between gap-3 px-3 sm:px-5 lg:px-4">
         <Link href="/" aria-label="DARVA home" className="shrink-0">
           <Image
             src="/darva-vector-02.svg"
             alt="DARVA Smart Logistics"
             width={239}
-            height={40}
+            height={32}
             loading="eager"
-            className="h-auto w-[clamp(170px,22vw,240px)]"
+            className="h-auto w-[clamp(170px,10vw,240px)]"
           
           />
         </Link>
@@ -155,7 +156,7 @@ export default function Header() {
           ))}
           <a
             href="#login"
-            className="ui-button hidden rounded-md px-2 py-2 text-sm font-Regular text-white/75 transition-colors hover:text-white md:inline-flex lg:px-3"
+            className="ui-button hidden rounded-md px-2 py-2 text-sm font-Regular text-white/75 transition-colors hover:text-white md:inline-flex lg:px-3 hover:bg-white/10"
           >
             Login
           </a>
