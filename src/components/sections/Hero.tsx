@@ -1,6 +1,7 @@
 "use client";
 
 import Button from "@/src/components/ui/Button";
+
 import { motion, useReducedMotion } from "motion/react";
 import { useEffect, useState } from "react";
 
@@ -381,6 +382,10 @@ export default function Hero() {
     return () =>
       window.removeEventListener("hero-video-ended", revealHeroContent);
   }, []);
+
+  function setIsDemoModalOpen(arg0: boolean): void {
+    throw new Error("Function not implemented.");
+  }
 
   return (
     <section className="relative isolate h-[100svh] w-full overflow-hidden bg-black">
