@@ -17,7 +17,7 @@ import { useId, useRef, useState } from "react";
 const ETIQUETA = "Everything you need to know";
 const TITULO = "Frequently asked questions";
 const SUBTITULO =
-  "Find answers to the most common questions about Darva and discover how we can transform your business.";
+  "Find answers to the most common questions about DARVA and discover how we can transform your business.";
 
 // Cada pergunta tem uma `question` e uma `answer`.
 // Dentro de `answer`:
@@ -60,7 +60,7 @@ const FAQS: { question: string; answer: (string | string[])[] }[] = [
         "Access training and assessments",
         "Receive important updates and notifications",
       ],
-      "And much more — all from one easy-to-use mobile app.",
+      "And much more all from one easy-to-use mobile app.",
     ],
   },
   {
