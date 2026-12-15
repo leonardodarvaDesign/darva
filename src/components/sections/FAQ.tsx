@@ -1,51 +1,302 @@
-import { ChevronDown } from "lucide-react";
-import Container from "@/src/components/ui/Container";
+"use client";
 
-const questions = [
-  "Question 001",
-  "Question 002",
-  "Question 002",
-  "Question 002",
-  "Question 002",
-  "Question 002",
+import Container from "@/src/components/ui/Container";
+import { Minus, Plus } from "lucide-react";
+import {
+  AnimatePresence,
+  motion,
+  useInView,
+  useReducedMotion,
+} from "motion/react";
+import { useId, useRef, useState } from "react";
+
+// ============================================================================
+//  TEXTOS — edite o que está entre aspas.
+// ============================================================================
+
+const ETIQUETA = "Everything you need to know";
+const TITULO = "Frequently asked questions";
+const SUBTITULO =
+  "Find answers to the most common questions about Darva and discover how we can transform your business.";
+
+// Cada pergunta tem uma `question` e uma `answer`.
+// Dentro de `answer`:
+//   - um texto entre aspas "..."      → vira um parágrafo
+//   - uma lista entre colchetes [...] → vira uma lista com marcadores
+const FAQS: { question: string; answer: (string | string[])[] }[] = [
+  {
+    question: "Is DARVA free to use?",
+    answer: [
+      "Yes! DARVA is completely free for logistics operators. We charge a small service fee starting from just £0.26 per day, per contractor, which is paid directly by the contractor for using the platform.",
+      "This means your business can benefit from a powerful logistics management platform without the burden of expensive software subscriptions.",
+    ],
+  },
+  {
+    question: "Can I manage my entire operation with DARVA?",
+    answer: [
+      "Absolutely! DARVA is an all-in-one logistics management platform that connects every department within your business.",
+      "From recruitment, onboarding and workforce management to operations, scheduling, fleet management, maintenance, compliance, training and finance, everything is managed within one centralised platform.",
+      "No more disconnected systems or endless spreadsheets. One platform, complete control.",
+    ],
+  },
+  {
+    question: "What can I do with the DARVA mobile app?",
+    answer: [
+      "The DARVA mobile app empowers your workforce to manage their day-to-day activities directly from their smartphones.",
+      "With the app, users can:",
+      [
+        "Complete recruitment and onboarding",
+        "Carry out vehicle inspections",
+        "View invoices and raise disputes",
+        "Communicate directly with departments",
+        "Complete daily tasks",
+        "Report vehicle damage",
+        "Upload and manage documents",
+        "Sign documents electronically",
+        "Monitor their performance",
+        "Manage work availability",
+        "View work schedules",
+        "Manage bookings",
+        "Access training and assessments",
+        "Receive important updates and notifications",
+      ],
+      "And much more — all from one easy-to-use mobile app.",
+    ],
+  },
+  {
+    question: "Can I customise DARVA with my own company branding?",
+    answer: [
+      "Yes! DARVA offers white-label solutions, allowing your business to deliver a branded digital experience to your workforce.",
+      "With your company logo, colours and visual identity, you can maintain your brand throughout the digital experience whilst benefiting from DARVA's powerful technology.",
+      "Your brand. Our technology.",
+    ],
+  },
+  {
+    question: "Is DARVA suitable for businesses of all sizes?",
+    answer: [
+      "Yes! Whether you manage a small team of contractors or thousands of workers across multiple operational locations, DARVA is designed to grow alongside your business.",
+      "Our scalable technology adapts to your operational needs, helping you manage your business efficiently without adding unnecessary complexity.",
+    ],
+  },
+  {
+    question: "Can DARVA help my business stay compliant?",
+    answer: [
+      "Absolutely. DARVA simplifies compliance management by centralising documentation, monitoring expiry dates, supporting driving licence and right-to-work checks, managing digital signatures and automating important notifications.",
+      "Our compliance tools help you stay ahead of requirements, reduce administrative workloads and minimise operational risks.",
+    ],
+  },
+  {
+    question: "Is my business data secure with DARVA?",
+    answer: [
+      "Data security and privacy are at the heart of DARVA's technology.",
+      "Our cloud-based platform is designed with security, controlled access and data protection in mind. Role-based permissions allow you to control who can access specific information and functionalities within your organisation.",
+      "We take the protection of your business and workforce data seriously.",
+    ],
+  },
+  {
+    question: "How do I get started with DARVA?",
+    answer: [
+      "Getting started is simple. Book a demonstration with our team, and we'll introduce you to the platform, understand your operational requirements and guide you through the implementation process.",
+      "Our team will support you throughout your transition, helping you configure the platform, onboard your workforce and get your business up and running with DARVA.",
+    ],
+  },
 ];
 
-const answer =
-  "Darva brings the tools your logistics team needs together in one place, from driver onboarding and workforce management to fleet and finance.";
+// ============================================================================
+//  AJUSTES — mude só os números abaixo.
+// ============================================================================
+
+// --- Tamanhos de fonte (em pixels): celular → desktop ---
+const FONTE_TITULO_CELULAR = 32; // "Frequently asked questions"
+const FONTE_TITULO_DESKTOP = 56;
+const FONTE_SUBTITULO_CELULAR = 14;
+const FONTE_SUBTITULO_DESKTOP = 16;
+const FONTE_PERGUNTA_CELULAR = 16;
+const FONTE_PERGUNTA_DESKTOP = 20;
+const FONTE_RESPOSTA_CELULAR = 14;
+const FONTE_RESPOSTA_DESKTOP = 16;
+
+// --- Comportamento ---
+const PERGUNTA_ABERTA_NO_INICIO = 1; // número da pergunta aberta (0 = todas fechadas)
+
+// --- Tempo da animação (em segundos) ---
+const DURACAO_ABRIR_FECHAR = 0.35; // abrir/fechar uma resposta
+const DURACAO_ENTRADA = 0.6; // título e perguntas aparecendo ao rolar
+const INTERVALO_ENTRE_PERGUNTAS = 0.08; // tempo entre uma pergunta e a próxima
+
+// ============================================================================
+//  Daqui para baixo é o código da seção — não precisa mexer.
+// ============================================================================
+
+// Cria um tamanho que cresce de forma suave entre 375px e 1280px de tela.
+function fluidSize(min: number, max: number) {
+  const slope = (max - min) / (1280 - 375);
+  const base = min - slope * 375;
+  return `clamp(${min}px, ${base.toFixed(2)}px + ${(slope * 100).toFixed(3)}vw, ${max}px)`;
+}
 
 export default function FAQ() {
+  const [openIndex, setOpenIndex] = useState<number | null>(
+    PERGUNTA_ABERTA_NO_INICIO > 0 ? PERGUNTA_ABERTA_NO_INICIO - 1 : null,
+  );
+  const ref = useRef<HTMLDivElement>(null);
+  const inView = useInView(ref, { once: true, amount: 0.15 });
+  const reduceMotion = useReducedMotion();
+  const baseId = useId();
+
+  const show = inView || !!reduceMotion;
+  const enter = (delay: number) => ({
+    duration: reduceMotion ? 0 : DURACAO_ENTRADA,
+    delay: reduceMotion ? 0 : delay,
+    ease: "easeOut" as const,
+  });
+
   return (
-    <section id="faq" className="pt-20 pb-24 sm:mt-[158px] sm:pt-0 sm:pb-32">
+    <section
+      id="faq"
+      aria-labelledby="faq-title"
+      className="pt-20 pb-24 sm:mt-[158px] sm:pt-0 sm:pb-32"
+    >
       <Container>
-        <div className="mx-auto max-w-[900px]">
-          <div className="mb-8 text-center">
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary-dark">
-              FAQ
-            </p>
-            <h2 className="mt-3 text-3xl font-semibold text-foreground sm:text-4xl">
-              Frequently asked questions
-            </h2>
-          </div>
-          <div className="space-y-3">
-            {questions.map((question, index) => (
-              <details
-                key={`${question}-${index}`}
-                open={index === 0}
-                className="group rounded-xl border border-border bg-white px-5 py-4 open:border-primary"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-foreground [&::-webkit-details-marker]:hidden">
-                  {question}
-                  <ChevronDown
-                    size={18}
-                    className="shrink-0 text-muted transition-transform group-open:rotate-180"
-                  />
-                </summary>
-                <p className="mt-4 max-w-3xl text-sm leading-6 text-muted">
-                  {answer}
-                </p>
-              </details>
-            ))}
-          </div>
+        <div ref={ref}>
+          <motion.p
+            className="font-semibold uppercase tracking-[0.04em] text-primary"
+            style={{ fontSize: fluidSize(13, 16) }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={show ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+            transition={enter(0)}
+          >
+            {ETIQUETA}
+          </motion.p>
+          <motion.h2
+            id="faq-title"
+            className="mt-1 font-bold leading-[1.1] tracking-[-0.02em] text-[#202020]"
+            style={{
+              fontSize: fluidSize(FONTE_TITULO_CELULAR, FONTE_TITULO_DESKTOP),
+            }}
+            initial={{ opacity: 0, y: 16 }}
+            animate={show ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+            transition={enter(0.1)}
+          >
+            {TITULO}
+          </motion.h2>
+          <motion.p
+            className="mt-2 max-w-[720px] leading-relaxed text-[#6b6b6b] sm:mt-3"
+            style={{
+              fontSize: fluidSize(
+                FONTE_SUBTITULO_CELULAR,
+                FONTE_SUBTITULO_DESKTOP,
+              ),
+            }}
+            initial={{ opacity: 0, y: 12 }}
+            animate={show ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+            transition={enter(0.2)}
+          >
+            {SUBTITULO}
+          </motion.p>
+
+          <ul className="mt-8 space-y-3 sm:mt-10 sm:space-y-4">
+            {FAQS.map((faq, index) => {
+              const isOpen = openIndex === index;
+              const buttonId = `${baseId}-q${index}`;
+              const panelId = `${baseId}-a${index}`;
+              const Icon = isOpen ? Minus : Plus;
+
+              return (
+                <motion.li
+                  key={faq.question}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={show ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
+                  transition={enter(0.3 + index * INTERVALO_ENTRE_PERGUNTAS)}
+                  className={[
+                    "rounded-xl border-2 transition-colors duration-300",
+                    isOpen
+                      ? "border-primary bg-[#f3fcfd]"
+                      : "border-[#ececec] bg-[#fbfbfb] hover:border-[#d9d9d9]",
+                  ].join(" ")}
+                >
+                  <h3>
+                    <button
+                      id={buttonId}
+                      type="button"
+                      aria-expanded={isOpen}
+                      aria-controls={panelId}
+                      onClick={() => setOpenIndex(isOpen ? null : index)}
+                      className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-xl px-4 py-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-6 sm:py-5"
+                    >
+                      <span
+                        className={[
+                          "leading-snug transition-colors duration-300",
+                          isOpen
+                            ? "font-bold text-[#202020]"
+                            : "font-normal text-[#7a7a7a]",
+                        ].join(" ")}
+                        style={{
+                          fontSize: fluidSize(
+                            FONTE_PERGUNTA_CELULAR,
+                            FONTE_PERGUNTA_DESKTOP,
+                          ),
+                        }}
+                      >
+                        {index + 1}. {faq.question}
+                      </span>
+                      <Icon
+                        aria-hidden="true"
+                        size={20}
+                        strokeWidth={1.75}
+                        className={isOpen ? "shrink-0 text-[#202020]" : "shrink-0 text-[#7a7a7a]"}
+                      />
+                    </button>
+                  </h3>
+
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        id={panelId}
+                        role="region"
+                        aria-labelledby={buttonId}
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{
+                          duration: reduceMotion ? 0 : DURACAO_ABRIR_FECHAR,
+                          ease: "easeInOut",
+                        }}
+                        className="overflow-hidden"
+                      >
+                        <div
+                          className="space-y-3 px-4 pb-5 leading-relaxed text-[#202020] sm:px-6 sm:pb-6"
+                          style={{
+                            fontSize: fluidSize(
+                              FONTE_RESPOSTA_CELULAR,
+                              FONTE_RESPOSTA_DESKTOP,
+                            ),
+                          }}
+                        >
+                          {faq.answer.map((block, blockIndex) =>
+                            Array.isArray(block) ? (
+                              <ul
+                                key={blockIndex}
+                                className="grid list-disc gap-x-8 gap-y-1 pl-5 marker:text-primary sm:grid-cols-2"
+                              >
+                                {block.map((item) => (
+                                  <li key={item}>{item}</li>
+                                ))}
+                              </ul>
+                            ) : (
+                              <p key={blockIndex} className="max-w-[900px]">
+                                {block}
+                              </p>
+                            ),
+                          )}
+                        </div>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </motion.li>
+              );
+            })}
+          </ul>
         </div>
       </Container>
     </section>

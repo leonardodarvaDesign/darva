@@ -12,54 +12,62 @@ import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Button from "@/src/components/ui/Button";
 import BookDemoModal from "@/src/components/sections/BookDemoModal";
+import HomeImage from "../../../public/mobile/png/Home.png";
+import InvoiceImage from "../../../public/mobile/png/Invoice.png";
+import DocumentsImage from "../../../public/mobile/png/Documents.png";
+import NotificationsImage from "../../../public/mobile/png/Notifications.png";
+import BookingsImage from "../../../public/mobile/png/Bookings.png";
+import HireAgreementImage from "../../../public/mobile/png/Hire-Agreement.png";
+import InspectionImage from "../../../public/mobile/png/Inspection.png";
+import DamageReportsImage from "../../../public/mobile/png/Damage-Reports.png";
 
 type AppFeature = {
   title: string;
   /** A lucide icon, or the path of a 16x16 icon file in /public/icons. */
   icon: LucideIcon | string;
-  image: { src: string; width: number; height: number };
+  image: Parameters<typeof Image>[0]["src"];
 };
 
 const appFeatures: AppFeature[] = [
   {
     title: "Home",
     icon: House,
-    image: { src: "/mobile/png/Home.png", width: 600, height: 1300 },
+    image: HomeImage,
   },
   {
     title: "Invoice",
     icon: ReceiptText,
-    image: { src: "/mobile/png/Invoice.png", width: 601, height: 1300 },
+    image: InvoiceImage,
   },
   {
     title: "Documents",
     icon: FolderOpen,
-    image: { src: "/mobile/png/Documents.png", width: 601, height: 1300 },
+    image: DocumentsImage,
   },
   {
     title: "Notifications",
     icon: Bell,
-    image: { src: "/mobile/png/Notifications.png", width: 601, height: 1300 },
+    image: NotificationsImage,
   },
   {
     title: "Bookings",
     icon: "/icons/Bookings.svg",
-    image: { src: "/mobile/png/Bookings.png", width: 601, height: 1300 },
+    image: BookingsImage,
   },
   {
     title: "Hire Agreement",
     icon: "/icons/Hire-Agreement.svg",
-    image: { src: "/mobile/png/Hire-Agreement.png", width: 601, height: 1300 },
+    image: HireAgreementImage,
   },
   {
     title: "Inspection",
     icon: "/icons/Inspection.svg",
-    image: { src: "/mobile/png/Inspection.png", width: 601, height: 1300 },
+    image: InspectionImage,
   },
   {
     title: "Damage Reports",
     icon: "/icons/report-search.svg",
-    image: { src: "/mobile/png/Damage-Reports.png", width: 601, height: 1300 },
+    image: DamageReportsImage,
   },
 ];
 
@@ -151,10 +159,8 @@ export default function AppShowcase() {
                     className="absolute inset-0"
                   >
                     <Image
-                      src={activeFeature.image.src}
+                      src={activeFeature.image}
                       alt={`Darva app ${activeFeature.title} screen`}
-                      width={activeFeature.image.width}
-                      height={activeFeature.image.height}
                       quality={90}
                       sizes="301px"
                       className="h-full w-full object-contain drop-shadow-[0_24px_32px_rgba(16,42,43,0.2)]"
