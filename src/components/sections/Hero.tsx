@@ -462,6 +462,7 @@ export default function Hero() {
         >
           <Button
             href="#contact"
+            onClick={() => setIsDemoModalOpen(true)}
             className="!min-w-[132px] !rounded-lg !px-6 !py-2.5"
           >
             Book a Free Demo

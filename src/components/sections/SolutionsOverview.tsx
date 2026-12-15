@@ -165,7 +165,7 @@ export default function SolutionsOverview() {
               Darva Web
             </p>
             <h2 className="mt-1 text-3xl font-bold leading-[1.08] text-foreground">
-              Manage your business in one place with our solutions.
+              Transform the way you manage logistics
             </h2>
             <p className="mt-1 text-base leading-6 text-muted">
               From recruitment to finance, we have you covered.

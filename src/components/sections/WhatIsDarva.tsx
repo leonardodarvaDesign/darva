@@ -48,7 +48,7 @@ const FONTE_TEXTO_DESKTOP = 24; // tamanho em telas grandes (computador)
 
 // --- Tamanho da fonte do título "WHAT IS DARVA?" (em pixels) ---
 const FONTE_TITULO_CELULAR = 14;
-const FONTE_TITULO_DESKTOP = 16;
+const FONTE_TITULO_DESKTOP = 14;
 
 // --- Tempo da animação (em segundos; 0.5 = meio segundo) ---
 const DURACAO_TITULO = 0.6; // quanto tempo o título leva para aparecer
@@ -58,8 +58,8 @@ const DURACAO_DE_CADA_TRECHO = 0.7; // quanto tempo cada trecho leva para aparec
 const DURACAO_MUDANCA_COR = 0.7; // cinza → preto e frases em negrito
 
 // --- Bloco "Our Impact" (KPIs) ---
-const FONTE_TITULO_KPIS_CELULAR = 16; // "OUR IMPACT"
-const FONTE_TITULO_KPIS_DESKTOP = 16;
+const FONTE_TITULO_KPIS_CELULAR = 14; // "OUR IMPACT"
+const FONTE_TITULO_KPIS_DESKTOP = 14;
 const FONTE_NUMERO_CELULAR = 24; // "12.345+"
 const FONTE_NUMERO_DESKTOP = 30;
 const FONTE_LEGENDA_CELULAR = 13; // "Workforce Managed"
@@ -113,7 +113,7 @@ export default function WhatIsDarva() {
         <div ref={ref} className="max-w-[1126px]">
           <motion.h2
             id="what-is-darva-title"
-            className="font-bold uppercase text-[#202020]"
+            className="text-sm font-semibold uppercase tracking-[0.14em] text-primary-dark"
             style={{
               fontSize: fluidSize(FONTE_TITULO_CELULAR, FONTE_TITULO_DESKTOP),
             }}
@@ -186,7 +186,7 @@ export default function WhatIsDarva() {
         {/* Our Impact — 32px (mt-8) abaixo do bloco anterior */}
         <div ref={kpisRef} className="mt-8">
           <motion.h3
-            className="font-bold uppercase text-[#202020]"
+            className="text-sm font-semibold uppercase tracking-[0.14em] text-primary-dark"
             style={{
               fontSize: fluidSize(
                 FONTE_TITULO_KPIS_CELULAR,
@@ -214,7 +214,7 @@ export default function WhatIsDarva() {
                 <motion.li
                   key={kpi.label}
                   className={[
-                    "-ml-px -mt-px flex flex-col justify-center gap-1 border border-[#d9d9d9] bg-white px-4 py-4 sm:px-5 sm:py-5 xl:px-4",
+                    "-ml-px -mt-px flex flex-col justify-center gap-1 border border-[#d9d9d9] bg-white px-4 py-4 sm:px-5 sm:py-5 xl:px-4 hover:bg-[#f9f9f9] cursor-pointer",
                     // celular: último card ocupa as 2 colunas
                     index === KPIS.length - 1 ? "col-span-2" : "",
                     // tablet: 3 em cima (2/6 cada), 2 embaixo (3/6 cada)
