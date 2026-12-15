@@ -7,7 +7,7 @@ import {
   ReceiptText,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Button from "@/src/components/ui/Button";
@@ -115,6 +115,20 @@ export default function AppShowcase() {
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
   const activeFeature = appFeatures[activeIndex];
   const reduceMotion = useReducedMotion();
+  const cardsRef = useRef<HTMLElement>(null);
+
+  // No celular/tablet os cards viram um carrossel horizontal: mantém o card
+  // ativo centralizado (rola só a faixa de cards, nunca a página).
+  useEffect(() => {
+    const cards = cardsRef.current;
+    const activeCard = cards?.children[activeIndex] as HTMLElement | undefined;
+    if (!cards || !activeCard || cards.scrollWidth <= cards.clientWidth) return;
+    cards.scrollTo({
+      left:
+        activeCard.offsetLeft - (cards.clientWidth - activeCard.offsetWidth) / 2,
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
+  }, [activeIndex, reduceMotion]);
 
   useEffect(() => {
     const nextFeatureTimeoutId = window.setTimeout(() => {
@@ -131,17 +145,81 @@ export default function AppShowcase() {
   }
 
   return (
-    <section id="about" className="py-20 min-[45rem]:py-[140px]">
+    <section id="about" className="overflow-hidden bg-primary py-20 min-[45rem]:py-[140px]">
       <div className="mx-auto w-full max-w-[1126px] px-6">
-        <div className="grid items-start gap-10 lg:grid-cols-[minmax(0,550px)_minmax(0,1fr)] lg:gap-20">
-          {/* Phone preview */}
-          <div className="order-2 flex flex-col items-center lg:order-1">
-            <div className="relative flex w-full justify-center overflow-hidden  px-6 pt-7 pb-10 lg:min-h-[676px]">
+        {/*
+          Desktop (≥1024px): texto + cards + botões à esquerda, celular à direita.
+          Celular/tablet: texto → carrossel de cards → celular → botões.
+        */}
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,620px)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-12">
+          {/* Texto + cards */}
+          <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:self-end">
+            <header>
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#0B1D1F]">
+                Darva App
+              </p>
+              <h2 className="mt-1 max-w-[620px] font-display text-3xl font-normal leading-[1.15] text-[#0B1D1F] sm:text-[40px]">
+                Everything your contractors need in one app
+              </h2>
+              <p className="mt-3 max-w-[560px] text-base leading-relaxed text-[#0B1D1F]/80 sm:text-lg">
+                Manage with less operational effort. A solution designed for
+                companies that want to scale safely.
+              </p>
+            </header>
+
+            {/*
+              Cards: carrossel horizontal no celular/tablet;
+              grade de 2 colunas no desktop (4 cards por coluna).
+            */}
+            <nav
+              ref={cardsRef}
+              aria-label="Darva app features"
+              className="-mx-6 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 py-3 [scrollbar-width:none] lg:mx-0 lg:mt-8 lg:grid lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-4 lg:gap-x-5 lg:gap-y-4 lg:overflow-visible lg:px-0 lg:py-0 [&::-webkit-scrollbar]:hidden"
+            >
+              {appFeatures.map(({ title, icon }, index) => {
+                const isActive = index === activeIndex;
+
+                return (
+                  <button
+                    key={title}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => selectFeature(index)}
+                    className={[
+                      "flex min-h-[52px] shrink-0 cursor-pointer snap-center items-center gap-2.5 whitespace-nowrap rounded-xl px-4 text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1D1F] lg:min-h-[60px] lg:w-full lg:px-5",
+                      isActive
+                        ? "bg-white text-[#0B1D1F] shadow-[0_6px_16px_rgba(11,29,31,0.18)]"
+                        : "bg-white/45 text-[#0B1D1F]/65 hover:bg-white/70 hover:text-[#0B1D1F]",
+                    ].join(" ")}
+                  >
+                    <FeatureIcon
+                      icon={icon}
+                      size={isActive ? 20 : 18}
+                      className={isActive ? "text-[#0B1D1F]" : "text-[#0B1D1F]/65"}
+                    />
+                    <span
+                      className={
+                        isActive
+                          ? "text-lg font-semibold lg:text-xl"
+                          : "text-base font-normal lg:text-lg"
+                      }
+                    >
+                      {title}
+                    </span>
+                  </button>
+                );
+              })}
+            </nav>
+          </div>
+
+          {/* Celular + lojas */}
+          <div className="flex flex-col items-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:justify-center">
+            <div className="relative flex w-full justify-center px-6 pt-2 pb-6">
               <div
                 aria-hidden="true"
-                className="absolute left-1/2 top-1/2 size-[440px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/40 blur-3xl"
+                className="absolute left-1/2 top-1/2 size-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/40 blur-3xl"
               />
-              <div className="relative z-10 aspect-[301/650] w-full max-w-[301px]">
+              <div className="relative z-10 aspect-[301/650] w-full max-w-[260px] sm:max-w-[301px]">
                 <AnimatePresence initial={false}>
                   <motion.div
                     key={`${activeFeature.title}-${featureCycle}`}
@@ -170,7 +248,7 @@ export default function AppShowcase() {
               </div>
             </div>
 
-            <div className="mt-4 flex flex-wrap justify-center gap-3">
+            <div className="flex flex-wrap justify-center gap-3">
               <a
                 href="#contact"
                 aria-label="Download on the App Store"
@@ -202,66 +280,22 @@ export default function AppShowcase() {
             </div>
           </div>
 
-          {/* Copy + feature list */}
-          <div className="order-1 flex flex-col lg:order-2 lg:min-h-[676px]">
-            <header className="mb-6">
-              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary-dark">
-                Darva App
-              </p>
-              <h2 className="mt-1 max-w-[480px] font-display text-2xl font-normal leading-[1.15] text-foreground sm:text-[32px]">
-                Everything your contractors need in one app
-              </h2>
-              <p className="mt-2 max-w-[480px] text-base leading-6 text-muted">
-                Manage with less operational effort. A solution designed for
-                companies that want to scale safely.
-              </p>
-            </header>
-
-            <nav aria-label="Darva app features" className="flex flex-col gap-4">
-              {appFeatures.map(({ title, icon }, index) => {
-                const isActive = index === activeIndex;
-
-                return (
-                  <button
-                    key={title}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => selectFeature(index)}
-                    className={[
-                      "flex min-h-[35px] w-full items-center gap-2 rounded-[10px] border-l-[3px] px-[9px] text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
-                      isActive
-                        ? "min-h-11 border-primary bg-white text-foreground shadow-[0_4px_12px_rgba(0,0,0,0.16)]"
-                        : "border-transparent text-muted hover:bg-white/70 hover:text-foreground",
-                    ].join(" ")}
-                  >
-                    <FeatureIcon
-                      icon={icon}
-                      size={isActive ? 18 : 16}
-                      className={isActive ? "text-foreground" : "text-muted"}
-                    />
-                    <span
-                      className={
-                        isActive
-                          ? "text-lg font-semibold"
-                          : "text-base font-normal"
-                      }
-                    >
-                      {title}
-                    </span>
-                  </button>
-                );
-              })}
-            </nav>
-
-            <div className="mt-8 lg:mt-auto">
-              <Button
-                type="button"
-                onClick={() => setIsDemoModalOpen(true)}
-                className="!max-h-none !min-h-10 !rounded-lg !px-4 !py-2"
-              >
-                Book a Free Demo
-              </Button>
-            </div>
+          {/* Botões */}
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-start-1 lg:row-start-2 lg:self-start lg:gap-5">
+            <Button
+              type="button"
+              variant="dark"
+              onClick={() => setIsDemoModalOpen(true)}
+              className="!max-h-none !min-h-12 !rounded-xl !px-6 !text-base"
+            >
+              Book a Free Demo
+            </Button>
+            <a
+              href="/mobile"
+              className="ui-button inline-flex min-h-12 items-center justify-center rounded-xl bg-[#e9eded] px-6 text-base font-semibold text-[#0B1D1F]/70 transition-colors hover:bg-white hover:text-[#0B1D1F]"
+            >
+              See More
+            </a>
           </div>
         </div>
       </div>

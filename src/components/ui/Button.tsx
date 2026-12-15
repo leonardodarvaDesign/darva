@@ -7,7 +7,18 @@ interface ButtonProps {
   className?: string;
   onClick?: () => void;
   type?: "button" | "submit" | "reset";
+  /**
+   * "primary" (padrão): botão azul.
+   * "dark": botão escuro (#0B1D1F) — use em seções com fundo na cor primária,
+   * onde o botão azul se perderia no fundo.
+   */
+  variant?: "primary" | "dark";
 }
+
+const VARIANTS = {
+  primary: "bg-primary hover:bg-primary-dark hover:shadow-primary/60",
+  dark: "bg-[#0B1D1F] hover:bg-[#16353a] hover:shadow-[#0B1D1F]/40",
+};
 
 export default function Button({
   children,
@@ -15,14 +26,16 @@ export default function Button({
   className = "",
   onClick,
   type = "button",
+  variant = "primary",
 }: ButtonProps) {
   const styles = `
     ui-button
     inline-flex items-center justify-center
-    rounded-md bg-primary px-4 py-2 max-h-[40px]
+    rounded-md px-4 py-2 max-h-[40px]
     text-sm font-semibold text-white
     transition-all duration-200
-    hover:bg-primary-dark hover:shadow-md hover:scale-[1.05] hover:shadow-primary/60
+    hover:shadow-md hover:scale-[1.05]
+    ${VARIANTS[variant]}
     ${className}
   `;
 
