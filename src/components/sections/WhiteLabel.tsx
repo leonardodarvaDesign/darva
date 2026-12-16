@@ -24,7 +24,8 @@ const TEXTO =
   "Deliver a seamless digital experience under your own brand. DARVA's white-label capabilities allow your business to maintain its identity whilst benefiting from powerful, integrated logistics technology.";
 const BOTAO_COR = "Your Brand Color";
 const BOTAO_LOGO = "Upload your brand";
-const DICA_LOGO = "PNG, SVG, WebP or JPG · 600 × 120 px · max. 500 KB";
+const DICA_LOGO =
+  "Horizontal logo · PNG, SVG, WebP or JPG · 600 × 120 px · max. 500 KB";
 
 // ============================================================================
 //  AJUSTES — mude só os valores abaixo.
@@ -42,6 +43,10 @@ const CORES_SUGERIDAS = [
 ];
 const TAMANHO_MAX_LOGO_KB = 500; // arquivos maiores são recusados
 const DIMENSAO_MAX_LOGO_PX = 3000; // largura/altura máxima aceita
+// Proporção mínima do logo (largura ÷ altura). 2 = pelo menos 2x mais largo
+// que alto. Logos mais "altos" que isso são recusados, porque não cabem no
+// espaço do logo da tela de login sem invadir o formulário.
+const PROPORCAO_MINIMA_LOGO = 2;
 
 const FONTE_TITULO_CELULAR = 32;
 const FONTE_TITULO_DESKTOP = 48;
@@ -58,6 +63,14 @@ const ATRASO_IPHONE = 0.55; // quanto tempo depois do MacBook o iPhone começa
 
 const fluidSize = (min: number, max: number) =>
   `clamp(${min}px, calc(${min}px + (${max} - ${min}) * ((100vw - 375px) / 905)), ${max}px)`;
+
+// Espaço do logo na tela de login (em % da tela), igual ao logo original.
+const LOGO_AREA: CSSProperties = {
+  left: "36.577%",
+  top: "27.32%",
+  width: "26.846%",
+  height: "8.247%",
+};
 
 const ACCEPTED_TYPES = ["image/png", "image/svg+xml", "image/webp", "image/jpeg"];
 
@@ -225,6 +238,13 @@ export default function WhiteLabel() {
         URL.revokeObjectURL(url);
         setLogoError(
           `Image too big (${width} × ${height} px). Recommended: 600 × 120 px.`,
+        );
+        return;
+      }
+      if (width > 0 && height > 0 && width / height < PROPORCAO_MINIMA_LOGO) {
+        URL.revokeObjectURL(url);
+        setLogoError(
+          `This logo is too tall for the login screen (${width} × ${height} px). The logo area is a horizontal strip, so a square or vertical logo would cover the login form.` ,
         );
         return;
       }
@@ -446,12 +466,17 @@ export default function WhiteLabel() {
                     dangerouslySetInnerHTML={{ __html: loginSvg }}
                   />
                   {logoUrl && (
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={logoUrl}
-                      alt="Your logo"
-                      className="absolute left-[36.577%] top-[27.32%] h-[8.247%] w-[26.846%] object-contain"
-                    />
+                    <div
+                      className="absolute flex items-center justify-center overflow-hidden"
+                      style={LOGO_AREA}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img
+                        src={logoUrl}
+                        alt="Your logo"
+                        className="block h-full w-full object-contain"
+                      />
+                    </div>
                   )}
                   {/* Notch */}
                   <span
