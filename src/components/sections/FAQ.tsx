@@ -155,12 +155,12 @@ export default function FAQ() {
     <section
       id="faq"
       aria-labelledby="faq-title"
-      className="pt-20 pb-24 sm:mt-[158px] sm:pt-0 sm:pb-32"
+      className="bg-primary py-20 sm:py-28"
     >
       <Container>
         <div ref={ref}>
           <motion.p
-            className="font-semibold uppercase tracking-[0.04em] text-primary"
+            className="font-semibold uppercase tracking-[0.04em] text-[#0B1D1F]"
             style={{ fontSize: fluidSize(13, 16) }}
             initial={{ opacity: 0, y: 12 }}
             animate={show ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
@@ -170,7 +170,7 @@ export default function FAQ() {
           </motion.p>
           <motion.h2
             id="faq-title"
-            className="mt-1 font-display font-normal leading-[1.1] tracking-[-0.01em] text-[#202020]"
+            className="mt-1 font-display font-normal leading-[1.1] tracking-[-0.01em] text-[#0B1D1F]"
             style={{
               fontSize: fluidSize(FONTE_TITULO_CELULAR, FONTE_TITULO_DESKTOP),
             }}
@@ -181,7 +181,7 @@ export default function FAQ() {
             {TITULO}
           </motion.h2>
           <motion.p
-            className="mt-2 max-w-[720px] leading-relaxed text-[#6b6b6b] sm:mt-3"
+            className="mt-2 max-w-[720px] leading-relaxed text-[#0B1D1F]/80 sm:mt-3"
             style={{
               fontSize: fluidSize(
                 FONTE_SUBTITULO_CELULAR,
@@ -211,8 +211,8 @@ export default function FAQ() {
                   className={[
                     "rounded-xl border-2 transition-colors duration-300",
                     isOpen
-                      ? "border-primary bg-[#f3fcfd]"
-                      : "border-[#ececec] bg-[#fbfbfb] hover:border-[#d9d9d9]",
+                      ? "border-[#0B1D1F] bg-white shadow-[0_6px_16px_rgba(11,29,31,0.18)]"
+                      : "border-transparent bg-white/45 hover:bg-white/70",
                   ].join(" ")}
                 >
                   <h3>
@@ -222,14 +222,14 @@ export default function FAQ() {
                       aria-expanded={isOpen}
                       aria-controls={panelId}
                       onClick={() => setOpenIndex(isOpen ? null : index)}
-                      className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-xl px-4 py-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:px-6 sm:py-5"
+                      className="flex w-full cursor-pointer items-center justify-between gap-4 rounded-xl px-4 py-4 text-left focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1D1F] sm:px-6 sm:py-5"
                     >
                       <span
                         className={[
                           "leading-snug transition-colors duration-300",
                           isOpen
-                            ? "font-bold text-[#202020]"
-                            : "font-normal text-[#7a7a7a]",
+                            ? "font-bold text-[#0B1D1F]"
+                            : "font-normal text-[#0B1D1F]/70",
                         ].join(" ")}
                         style={{
                           fontSize: fluidSize(
@@ -244,7 +244,7 @@ export default function FAQ() {
                         aria-hidden="true"
                         size={20}
                         strokeWidth={1.75}
-                        className={isOpen ? "shrink-0 text-[#202020]" : "shrink-0 text-[#7a7a7a]"}
+                        className={isOpen ? "shrink-0 text-[#0B1D1F]" : "shrink-0 text-[#0B1D1F]/70"}
                       />
                     </button>
                   </h3>
@@ -277,7 +277,7 @@ export default function FAQ() {
                             Array.isArray(block) ? (
                               <ul
                                 key={blockIndex}
-                                className="grid list-disc gap-x-8 gap-y-1 pl-5 marker:text-primary sm:grid-cols-2"
+                                className="grid list-disc gap-x-8 gap-y-1 pl-5 marker:text-primary-dark sm:grid-cols-2"
                               >
                                 {block.map((item) => (
                                   <li key={item}>{item}</li>
