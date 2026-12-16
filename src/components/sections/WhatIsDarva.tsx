@@ -65,10 +65,12 @@ const DURACAO_MUDANCA_COR = 0.7; // cinza → preto e frases em negrito
 // --- Bloco "Our Impact" (KPIs) ---
 const FONTE_TITULO_KPIS_CELULAR = 14; // "OUR IMPACT"
 const FONTE_TITULO_KPIS_DESKTOP = 14;
-const FONTE_NUMERO_CELULAR = 24; // "12.345+"
-const FONTE_NUMERO_DESKTOP = 30;
+const TAMANHO_ICONE_CELULAR = 22; // ícone acima do número
+const TAMANHO_ICONE_DESKTOP = 26;
+const FONTE_NUMERO_CELULAR = 28; // "12.345+"
+const FONTE_NUMERO_DESKTOP = 36;
 const FONTE_LEGENDA_CELULAR = 13; // "Workforce Managed"
-const FONTE_LEGENDA_DESKTOP = 16;
+const FONTE_LEGENDA_DESKTOP = 15;
 const ESPERA_ANTES_DOS_KPIS = 0.2; // pausa depois que o texto terminou
 const INTERVALO_ENTRE_KPIS = 0.25; // tempo entre um card e o próximo
 const DURACAO_DE_CADA_KPI = 0.6; // quanto tempo cada card leva para aparecer
@@ -211,21 +213,19 @@ export default function WhatIsDarva() {
           </motion.h3>
 
           {/*
-            Cada card tem a própria borda (as bordas vizinhas se sobrepõem com
-            margem -1px), assim a linha aparece junto com o card na animação.
-            Celular: 2 colunas (o último card ocupa a linha toda)
-            Tablet (≥768px): 3 colunas em cima, 2 embaixo
-            Desktop (≥1280px): 5 colunas
+            Celular: 2 colunas (o último KPI fica centralizado embaixo)
+            Tablet (≥768px): 3 em cima, 2 embaixo
+            Desktop (≥1280px): 5 lado a lado
           */}
-          <ul className="mt-3 grid grid-cols-2 pl-px pt-px sm:mt-4 md:grid-cols-6 xl:grid-cols-5">
+          <ul className="mt-6 grid grid-cols-2 gap-x-4 gap-y-8 sm:mt-8 md:grid-cols-6 xl:grid-cols-5">
             {KPIS.map((kpi, index) => {
               const Icon = kpi.icon;
               return (
                 <motion.li
                   key={kpi.label}
                   className={[
-                    "-ml-px -mt-px flex flex-col justify-center gap-1 border border-white/35 px-4 py-4 transition-colors sm:px-5 sm:py-5 xl:px-4 hover:bg-white/5",
-                    // celular: último card ocupa as 2 colunas
+                    "flex flex-col items-center text-center",
+                    // celular: último KPI ocupa as 2 colunas (fica no centro)
                     index === KPIS.length - 1 ? "col-span-2" : "",
                     // tablet: 3 em cima (2/6 cada), 2 embaixo (3/6 cada)
                     index < 3 ? "md:col-span-2" : "md:col-span-3",
@@ -239,41 +239,36 @@ export default function WhatIsDarva() {
                   }
                   transition={kpiTransition(0.2 + index * INTERVALO_ENTRE_KPIS)}
                 >
-                  <div className="flex items-center gap-2 whitespace-nowrap sm:gap-3">
-                    <Icon
-                      aria-hidden="true"
-                      strokeWidth={1.75}
-                      className="size-[1em] shrink-0 text-white"
-                      style={{
-                        fontSize: fluidSize(
-                          FONTE_NUMERO_CELULAR,
-                          FONTE_NUMERO_DESKTOP,
-                        ),
-                      }}
-                    />
-                    <span
-                      className="font-medium leading-none tracking-tight text-white tabular-nums"
-                      style={{
-                        fontSize: fluidSize(
-                          FONTE_NUMERO_CELULAR,
-                          FONTE_NUMERO_DESKTOP,
-                        ),
-                      }}
-                    >
-                      <CountUp
-                        value={kpi.value}
-                        start={showKpis}
-                        delay={
-                          ESPERA_ANTES_DOS_KPIS +
-                          0.2 +
-                          index * INTERVALO_ENTRE_KPIS
-                        }
-                        instant={!!reduceMotion}
-                      />
-                    </span>
-                  </div>
+                  <Icon
+                    aria-hidden="true"
+                    strokeWidth={1.5}
+                    className="size-[1em] shrink-0 text-white"
+                    style={{
+                      fontSize: fluidSize(TAMANHO_ICONE_CELULAR, TAMANHO_ICONE_DESKTOP),
+                    }}
+                  />
                   <span
-                    className="mt-1 leading-snug text-white/75"
+                    className="mt-2 whitespace-nowrap font-normal leading-none tracking-tight text-primary tabular-nums sm:mt-3"
+                    style={{
+                      fontSize: fluidSize(
+                        FONTE_NUMERO_CELULAR,
+                        FONTE_NUMERO_DESKTOP,
+                      ),
+                    }}
+                  >
+                    <CountUp
+                      value={kpi.value}
+                      start={showKpis}
+                      delay={
+                        ESPERA_ANTES_DOS_KPIS +
+                        0.2 +
+                        index * INTERVALO_ENTRE_KPIS
+                      }
+                      instant={!!reduceMotion}
+                    />
+                  </span>
+                  <span
+                    className="mt-2 leading-snug text-white"
                     style={{
                       fontSize: fluidSize(
                         FONTE_LEGENDA_CELULAR,
@@ -286,6 +281,7 @@ export default function WhatIsDarva() {
                 </motion.li>
               );
             })}
+
           </ul>
         </div>
       </Container>

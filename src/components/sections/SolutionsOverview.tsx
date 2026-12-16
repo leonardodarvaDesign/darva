@@ -157,7 +157,7 @@ export default function SolutionsOverview() {
   }
 
   return (
-    <section id="solutions" className="pt-16 pb-20 min-[45rem]:pt-[185px]">
+    <section id="solutions" className="py-20 sm:py-28">
       <div className="mx-auto w-full max-w-[1126px] px-6">
         <header className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
           <div>

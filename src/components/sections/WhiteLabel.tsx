@@ -21,7 +21,7 @@ import { HexColorInput, HexColorPicker } from "react-colorful";
 const ETIQUETA = "White Label";
 const TITULO = "Our Technology. Your Brand.";
 const TEXTO =
-  "Deliver a seamless digital experience under your own brand. DARVA's white-label capabilities allow your business to maintain its identity whilst benefiting from powerful, integrated logistics technology.";
+  "DARVA's white-label capabilities allow your business to maintain its identity whilst benefiting from powerful, integrated logistics technology.";
 const BOTAO_COR = "Your Brand Color";
 const BOTAO_LOGO = "Upload your brand";
 const DICA_LOGO =
