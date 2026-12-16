@@ -56,7 +56,7 @@ export default function SolutionsPage({
           <p className="mt-4 max-w-[640px] text-base leading-relaxed text-white/80 sm:text-lg">
             {description}
           </p>
-          <div className="mt-8 flex flex-wrap gap-3">
+          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
             <Button href="/#contact" className="!rounded-lg !px-6 !py-2.5">
               Book a Free Demo
             </Button>
@@ -163,7 +163,7 @@ export default function SolutionsPage({
             Book a demonstration and we&apos;ll show you how DARVA fits your
             operation.
           </p>
-          <Button href="/#contact" className="mt-8 !rounded-lg !px-6 !py-2.5">
+          <Button href="/#contact" className="mt-8 !rounded-lg !px-6 !py-2.5 max-sm:!w-full">
             Book a Free Demo
           </Button>
         </Container>

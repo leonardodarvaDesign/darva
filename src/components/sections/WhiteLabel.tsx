@@ -267,7 +267,7 @@ export default function WhiteLabel() {
   const visible = { opacity: 1, y: 0 };
 
   const pillButton =
-    "inline-flex min-h-10 cursor-pointer items-center gap-2 rounded-md bg-[#e9eded] px-4 text-sm font-semibold text-[#202020] transition-colors duration-200 hover:bg-[#dde3e3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
+    "inline-flex min-h-10 cursor-pointer items-center justify-center gap-2 rounded-md max-sm:w-full bg-[#e9eded] px-4 text-sm font-semibold text-[#202020] transition-colors duration-200 hover:bg-[#dde3e3] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary";
 
   return (
     <section
@@ -307,12 +307,12 @@ export default function WhiteLabel() {
 
           {/* Controles */}
           <motion.div
-            className="mt-6 flex flex-wrap items-start gap-3"
+            className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap sm:items-start"
             initial={hidden}
             animate={show ? visible : hidden}
             transition={enter(0.3)}
           >
-            <div ref={pickerRef} className="relative">
+            <div ref={pickerRef} className="relative max-sm:w-full">
               <button
                 type="button"
                 className={pillButton}
@@ -384,7 +384,7 @@ export default function WhiteLabel() {
               )}
             </div>
 
-            <div>
+            <div className="max-sm:w-full">
               <div className="flex items-center gap-2">
                 <button
                   type="button"
@@ -399,7 +399,7 @@ export default function WhiteLabel() {
                   <button
                     type="button"
                     onClick={() => setLogoUrl(null)}
-                    className="inline-flex min-h-10 cursor-pointer items-center gap-1 rounded-md px-2 text-sm text-[#6b6b6b] hover:bg-black/5"
+                    className="inline-flex min-h-10 shrink-0 cursor-pointer items-center gap-1 rounded-md px-2 text-sm text-[#6b6b6b] hover:bg-black/5"
                   >
                     <X size={14} aria-hidden="true" />
                     Remove

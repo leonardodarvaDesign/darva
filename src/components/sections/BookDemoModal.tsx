@@ -209,7 +209,7 @@ export default function BookDemoModal({
             <Button
               type="button"
               onClick={() => dialogRef.current?.close()}
-              className="!h-9 !max-h-none !rounded-lg !px-8 !py-2"
+              className="!h-9 !max-h-none !rounded-lg !px-8 !py-2 max-sm:!w-full"
             >
               Understood
             </Button>

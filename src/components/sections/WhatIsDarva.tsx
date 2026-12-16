@@ -141,8 +141,9 @@ export default function WhatIsDarva() {
 
           <p
             className={[
-              "mt-3 leading-[1.4] tracking-[-0.01em] sm:mt-4",
-              "transition-colors ease-out",
+              // Celular (<640px): entrelinha maior e semi-bold para facilitar a leitura.
+              "mt-3 leading-[1.4] tracking-[-0.01em] max-sm:leading-[1.65] max-sm:regular sm:mt-4",
+              "transition-colors ease-out ",
               highlighted
                 ? "not-italic text-white"
                 : "italic text-white/55",

@@ -99,7 +99,7 @@ export default function WhyDarva() {
             <Button
               type="button"
               onClick={() => setIsDemoModalOpen(true)}
-              className="!max-h-none !min-h-10 !rounded-lg !px-10 shadow-[0_6px_16px_rgba(85,197,208,0.35)]"
+              className="!max-h-none !min-h-10 !rounded-lg !px-10 max-sm:!w-full shadow-[0_6px_16px_rgba(85,197,208,0.35)]"
             >
               {BOTAO}
             </Button>

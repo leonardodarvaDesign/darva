@@ -158,8 +158,9 @@ export default function SolutionsOverview() {
 
   return (
     <section id="solutions" className="py-20 sm:py-28">
-      <div className="mx-auto w-full max-w-[1126px] px-6">
-        <header className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+      {/* No celular (<640px) os botões vão para baixo da imagem (order-last). */}
+      <div className="mx-auto flex w-full max-w-[1126px] flex-col px-6 sm:block">
+        <header className="max-sm:contents sm:flex sm:flex-row sm:items-center sm:justify-between sm:gap-5">
           <div>
             <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary-dark">
               Darva Web
@@ -171,17 +172,17 @@ export default function SolutionsOverview() {
               From recruitment to finance, we have you covered.
             </p>
           </div>
-          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+          <div className="flex flex-col gap-2 max-sm:order-last max-sm:mt-6 sm:flex-row sm:items-center">
           <a
             href="#login"
-            className="ui-button inline-flex min-w-[132px] items-center justify-center rounded-lg bg-gray-100 px-6 py-2.5 text-sm font-semibold text-[#292929] transition-colors hover:bg-gray-200 "
+            className="ui-button inline-flex min-w-[132px] items-center justify-center rounded-lg max-sm:w-full bg-gray-100 px-6 py-2.5 text-sm font-semibold text-[#292929] transition-colors hover:bg-gray-200 "
           >
             See More
           </a>
           <Button
             type="button"
             onClick={() => setIsDemoModalOpen(true)}
-            className="!max-h-none !min-h-10 shrink-0 self-start !rounded-lg !px-6 !py-2 sm:self-auto"
+            className="!max-h-none !min-h-10 shrink-0 !rounded-lg !px-6 !py-2 max-sm:!w-full"
           >
             Book a Free Demo
           </Button>

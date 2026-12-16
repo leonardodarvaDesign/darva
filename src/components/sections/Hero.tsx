@@ -463,18 +463,18 @@ export default function Hero() {
             delay: videoEnded && !reduceMotion ? 2.6 : 0,
             ease: "easeOut",
           }}
-          className="pointer-events-auto mt-8 flex flex-wrap gap-3"
+          className="pointer-events-auto mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap"
         >
           <Button
             href="#contact"
             onClick={() => setIsDemoModalOpen(true)}
-            className="!min-w-[132px] !rounded-lg !px-6 !py-2.5"
+            className="!min-w-[132px] !rounded-lg !px-6 !py-2.5 max-sm:!w-full"
           >
             Book a Free Demo
           </Button>
           <a
             href="#login"
-            className="ui-button inline-flex min-w-[132px] items-center justify-center rounded-lg bg-white/90 px-6 py-2.5 text-sm font-semibold text-[#292929] transition-colors hover:bg-white"
+            className="ui-button inline-flex min-w-[132px] items-center justify-center rounded-lg max-sm:w-full bg-white/90 px-6 py-2.5 text-sm font-semibold text-[#292929] transition-colors hover:bg-white"
           >
             Explore Solutions
           </a>

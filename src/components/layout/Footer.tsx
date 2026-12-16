@@ -1,3 +1,4 @@
+import { ChevronDown } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import Container from "@/src/components/ui/Container";
@@ -63,16 +64,20 @@ export default function Footer() {
     <footer className="bg-[#0B1D1F] pt-14 text-white sm:pt-16">
       <Container>
         <div className="mx-auto max-w-[1126px]">
-          <div className="flex flex-col gap-10 pb-10 lg:flex-row lg:justify-between lg:pb-12">
-            {/* Logo + descrição */}
-            <div className="max-w-[360px]">
-              <Link href="/" aria-label="DARVA home" className="inline-flex">
+          <div className="flex flex-col gap-8 pb-8 sm:gap-10 sm:pb-10 lg:flex-row lg:justify-between lg:pb-12">
+            {/* Logo + descrição (centralizados no celular) */}
+            <div className="max-sm:text-center sm:max-w-[360px]">
+              <Link
+                href="/"
+                aria-label="DARVA home"
+                className="inline-flex !p-0"
+              >
                 <Image
                   src="/darva-vector-02.svg"
                   alt="DARVA Smart Logistics"
                   width={239}
                   height={40}
-                  className="h-10 w-auto"
+                  className="h-10 w-auto max-sm:h-11"
                 />
               </Link>
               <p className="mt-3 text-sm leading-relaxed text-white/85 sm:text-[15px]">
@@ -80,8 +85,71 @@ export default function Footer() {
               </p>
             </div>
 
-            {/* Colunas */}
-            <div className="grid grid-cols-2 gap-x-8 gap-y-10 sm:grid-cols-3 sm:gap-x-16">
+            {/* Celular: colunas em sanfona (a primeira começa aberta) */}
+            <div className="space-y-6 sm:hidden">
+              {COLUNAS.map((coluna, index) => (
+                <details
+                  key={coluna.titulo}
+                  open={index === 0}
+                  className="group rounded-lg border border-white/60"
+                >
+                  <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between px-3 text-xl [&::-webkit-details-marker]:hidden">
+                    {coluna.titulo}
+                    <ChevronDown
+                      aria-hidden="true"
+                      size={22}
+                      className="transition-transform duration-200 group-open:rotate-180"
+                    />
+                  </summary>
+                  <nav aria-label={coluna.titulo} className="px-3 pb-3">
+                    <ul>
+                      {coluna.links.map((link) => (
+                        <li key={link.label}>
+                          <Link
+                            href={link.href}
+                            className="flex min-h-11 items-center !px-2 !py-0 text-[15px] !text-white/75 transition-colors hover:!text-primary"
+                          >
+                            {link.label}
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  </nav>
+                </details>
+              ))}
+            </div>
+
+            {/* Celular: redes sociais */}
+            <nav
+              aria-label="Social media"
+              className="border-t border-white/50 pt-6 sm:hidden"
+            >
+              <h2 className="text-lg font-semibold">Links</h2>
+              <ul className="mt-2 flex items-center justify-between">
+                {SOCIAL.map((item) => (
+                  <li key={item.name}>
+                    <a
+                      href={item.href}
+                      aria-label={item.name}
+                      target={item.href.startsWith("http") ? "_blank" : undefined}
+                      rel={item.href.startsWith("http") ? "noopener noreferrer" : undefined}
+                      className="grid size-12 place-items-center !p-0 opacity-90 transition-opacity hover:opacity-100"
+                    >
+                      <Image
+                        src={item.icon}
+                        alt=""
+                        width={32}
+                        height={32}
+                        className="size-8"
+                      />
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+
+            {/* Tablet e desktop: colunas */}
+            <div className="hidden gap-x-16 gap-y-10 sm:grid sm:grid-cols-3">
               {COLUNAS.map((coluna) => (
                 <nav key={coluna.titulo} aria-label={coluna.titulo}>
                   <h2 className="text-lg font-semibold">{coluna.titulo}</h2>
@@ -100,7 +168,7 @@ export default function Footer() {
                 </nav>
               ))}
 
-              <nav aria-label="Social media" className="col-span-2 sm:col-span-1">
+              <nav aria-label="Social media">
                 <h2 className="text-lg font-semibold">Links</h2>
                 <ul className="mt-2.5 flex items-center gap-4">
                   {SOCIAL.map((item) => (
@@ -128,17 +196,15 @@ export default function Footer() {
           </div>
 
           {/* Linha + rodapé inferior */}
-          <div className="flex flex-wrap items-center justify-between border-t border-white/50 py-8 text-sm sm:grid-cols-[1fr_auto_1fr] sm:items-center">
+          <div className="flex flex-wrap items-center justify-between border-t border-white/50 py-8 text-sm max-sm:flex-col max-sm:gap-4 max-sm:py-6">
             <span className="text-white/85">{ANO}. All rights reserved</span>
 
-            
-
-            <div className="flex flex-wrap gap-x-9 gap-y-2 sm:justify-end">
+            <div className="flex flex-wrap gap-x-9 gap-y-2 max-sm:w-full max-sm:justify-between max-sm:gap-x-4 sm:justify-end">
               {LINKS_LEGAIS.map((link) => (
                 <Link
                   key={link.label}
                   href={link.href}
-                  className="!p-0 font-medium !text-white transition-colors hover:!text-primary"
+                  className="inline-flex min-h-8 items-center !p-0 font-medium !text-white transition-colors hover:!text-primary max-sm:min-h-11 max-sm:px-3"
                 >
                   {link.label}
                 </Link>
