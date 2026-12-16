@@ -106,10 +106,10 @@ import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 
 // Links do menu. "/#..." leva a uma seção da home (funciona de qualquer página);
-// "/web" e "/mobile" são páginas próprias.
+// "/solutions", "/mobile" e "/pricing" são páginas próprias.
 const navigation = [
   
-  { label: "Web", href: "/web" },
+  { label: "Solutions", href: "/solutions" },
   { label: "Mobile", href: "/mobile" },
   { label: "Pricing", href: "/#pricing" },
   { label: "About Us", href: "/#about" },

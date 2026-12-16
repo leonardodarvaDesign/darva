@@ -1,6 +1,10 @@
 import Container from "@/src/components/ui/Container";
 import Button from "@/src/components/ui/Button";
 import Image from "next/image";
+import DemoButton from "@/src/components/solutions/DemoButton";
+import FeatureMedia, {
+  type FeatureSlide,
+} from "@/src/components/solutions/FeatureMedia";
 
 // Modelo compartilhado pelas páginas /web e /mobile.
 // Os textos e imagens de cada página ficam em app/web/page.tsx e
@@ -13,6 +17,11 @@ export type SolutionFeature = {
   bullets?: string[]; // lista opcional de destaques
   image: string; // caminho dentro de /public (ex.: "/web/Fleet.png")
   imageAlt: string;
+  // Opcional: várias imagens que se revezam (só na página Solutions).
+  // Se não tiver, mostra só a `image`.
+  slides?: FeatureSlide[];
+  dark?: boolean; // true = fundo escuro (#0B1D1F) e textos claros
+  cta?: boolean; // true = botão "Book a Free Demo" no fim do texto
 };
 
 type SolutionsPageProps = {
@@ -44,45 +53,50 @@ export default function SolutionsPage({
       <section className="relative isolate overflow-hidden bg-[#0A2427] pt-36 pb-20 text-white sm:pt-44 sm:pb-28">
         <div
           aria-hidden="true"
-          className="absolute inset-0 -z-10 bg-linear-to-b from-black via-[#0A2427] to-[#123d42]"
+          className="absolute inset-0 -z-10 bg-linear-to-b from-[#123d42] to-[#0B1D1F]" 
         />
-        <Container>
-          <p className="text-sm font-semibold uppercase tracking-[0.08em] text-primary sm:text-base">
-            {eyebrow}
-          </p>
-          <h1 className="mt-2 max-w-[820px] font-display text-4xl font-normal leading-[1.1] sm:text-6xl">
+        <Container className="text-center">
+          <h1 className="mx-auto font-display text-3xl font-normal leading-[1.1] sm:text-7xl">
             {title}
           </h1>
-          <p className="mt-4 max-w-[640px] text-base leading-relaxed text-white/80 sm:text-lg">
+          <p className="mx-auto mt-4 max-w-[660px] text-base leading-relaxed text-white/80 sm:text-lg">
             {description}
           </p>
-          <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-            <Button href="/#contact" className="!rounded-lg !px-6 !py-2.5">
-              Book a Free Demo
-            </Button>
-            <a
-              href="#features"
-              className="ui-button inline-flex items-center justify-center rounded-lg bg-white/10 px-6 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-white/20"
-            >
-              Explore features
-            </a>
-          </div>
         </Container>
       </section>
 
       {/* Lista de funcionalidades: texto + imagem, alternando os lados */}
-      <section id="features" className="bg-white py-20 sm:py-28">
-        <Container>
-          <div className="space-y-20 sm:space-y-28">
-            {features.map((feature, index) => {
-              const imageFirst = index % 2 === 1;
-              return (
+      <section id="features" className="bg-white">
+        {features.map((feature, index) => {
+          const imageFirst = index % 2 === 1;
+          const dark = !!feature.dark;
+          // Blocos claros vizinhos dividem o espaço entre eles; o bloco
+          // escuro e as pontas da lista recebem o espaço completo.
+          const prevDark = index === 0 || !!features[index - 1]?.dark;
+          const nextDark =
+            index === features.length - 1 || !!features[index + 1]?.dark;
+          return (
+            <div
+              key={feature.title}
+              className={
+                dark
+                  ? "bg-[#0B1D1F] py-20 sm:py-28"
+                  : [
+                      prevDark ? "pt-20 sm:pt-28" : "pt-10 sm:pt-14",
+                      nextDark ? "pb-20 sm:pb-28" : "pb-10 sm:pb-14",
+                    ].join(" ")
+              }
+            >
+              <Container>
                 <article
-                  key={feature.title}
                   className={[
-                    "grid items-center gap-8 lg:gap-14",
+                    "grid items-center gap-8",
                     variant === "web"
-                      ? "lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]"
+                      ? // Lado a lado a partir de 1280px, com a imagem fixa em 744px
+                        // (744 × 430). Abaixo disso: texto em cima, imagem embaixo.
+                        imageFirst
+                        ? "xl:grid-cols-[744px_minmax(0,1fr)] xl:gap-10"
+                        : "xl:grid-cols-[minmax(0,1fr)_744px] xl:gap-10"
                       : "md:grid-cols-[minmax(0,7fr)_minmax(0,5fr)]",
                   ].join(" ")}
                 >
@@ -90,7 +104,7 @@ export default function SolutionsPage({
                     className={
                       imageFirst
                         ? variant === "web"
-                          ? "lg:order-2"
+                          ? "xl:order-2"
                           : "md:order-2"
                         : undefined
                     }
@@ -98,14 +112,29 @@ export default function SolutionsPage({
                     <p className="text-sm font-semibold uppercase tracking-[0.08em] text-primary">
                       {feature.eyebrow}
                     </p>
-                    <h2 className="mt-2 font-display text-3xl font-normal leading-[1.15] text-[#202020] sm:text-4xl">
+                    <h2
+                      className={[
+                        "mt-2 font-display text-2xl font-normal leading-[1.15] sm:text-2xl",
+                        dark ? "text-white" : "text-[#202020]",
+                      ].join(" ")}
+                    >
                       {feature.title}
                     </h2>
-                    <p className="mt-4 text-base leading-relaxed text-[#5c5c5c] sm:text-lg">
+                    <p
+                      className={[
+                        "mt-2 text-base leading-relaxed sm:text-sm",
+                        dark ? "text-white/75" : "text-[#5c5c5c]",
+                      ].join(" ")}
+                    >
                       {feature.description}
                     </p>
                     {feature.bullets && (
-                      <ul className="mt-5 space-y-2 text-[#202020]">
+                      <ul
+                        className={[
+                          "mt-5 space-y-2",
+                          dark ? "text-white" : "text-[#202020]",
+                        ].join(" ")}
+                      >
                         {feature.bullets.map((bullet) => (
                           <li key={bullet} className="flex gap-3">
                             <span
@@ -117,40 +146,50 @@ export default function SolutionsPage({
                         ))}
                       </ul>
                     )}
+                    {feature.cta && <DemoButton className="mt-8" />}
                   </div>
 
-                  <div
-                    className={[
-                      "flex justify-center rounded-3xl bg-[#f3f5f5] p-4 sm:p-8",
-                      imageFirst
-                        ? variant === "web"
-                          ? "lg:order-1"
-                          : "md:order-1"
-                        : "",
-                    ].join(" ")}
-                  >
-                    <Image
-                      src={feature.image}
-                      alt={feature.imageAlt}
-                      width={size.width}
-                      height={size.height}
-                      sizes={
-                        variant === "web"
-                          ? "(min-width: 1024px) 640px, 100vw"
-                          : "280px"
-                      }
-                      className={
-                        variant === "web"
-                          ? "h-auto w-full rounded-xl shadow-[0_12px_32px_rgba(0,0,0,0.12)]"
-                          : "h-auto w-full max-w-[260px] drop-shadow-[0_12px_24px_rgba(0,0,0,0.18)]"
-                      }
-                    />
-                  </div>
+                  {variant === "web" ? (
+                    <div
+                      className={[
+                        feature.slides && feature.slides.length > 1
+                          ? "mb-7"
+                          : "",
+                        "mx-auto w-full max-w-[744px]",
+                        imageFirst ? "xl:order-1" : "",
+                      ].join(" ")}
+                    >
+                      <FeatureMedia
+                        dark={dark}
+                        slides={
+                          feature.slides ?? [
+                            { src: feature.image, alt: feature.imageAlt },
+                          ]
+                        }
+                      />
+                    </div>
+                  ) : (
+                    <div
+                      className={[
+                        "flex justify-center rounded-3xl bg-[#f3f5f5] p-4 sm:p-8",
+                        imageFirst ? "md:order-1" : "",
+                      ].join(" ")}
+                    >
+                      <Image
+                        src={feature.image}
+                        alt={feature.imageAlt}
+                        width={size.width}
+                        height={size.height}
+                        sizes="280px"
+                        className="h-auto w-full max-w-[260px] drop-shadow-[0_12px_24px_rgba(0,0,0,0.18)]"
+                      />
+                    </div>
+                  )}
                 </article>
-              );
-            })}
-          </div>
-        </Container>
+              </Container>
+            </div>
+          );
+        })}
       </section>
 
       {/* Chamada final */}
@@ -163,7 +202,10 @@ export default function SolutionsPage({
             Book a demonstration and we&apos;ll show you how DARVA fits your
             operation.
           </p>
-          <Button href="/#contact" className="mt-8 !rounded-lg !px-6 !py-2.5 max-sm:!w-full">
+          <Button
+            href="/#contact"
+            className="mt-8 !rounded-lg !px-6 !py-2.5 max-sm:!w-full"
+          >
             Book a Free Demo
           </Button>
         </Container>

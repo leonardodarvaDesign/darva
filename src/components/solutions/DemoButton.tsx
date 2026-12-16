@@ -1,0 +1,23 @@
+"use client";
+
+import BookDemoModal from "@/src/components/sections/BookDemoModal";
+import Button from "@/src/components/ui/Button";
+import { useState } from "react";
+
+// Botão "Book a Free Demo" igual ao da home: abre o formulário de demo.
+export default function DemoButton({ className = "" }: { className?: string }) {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button
+        type="button"
+        onClick={() => setOpen(true)}
+        className={`!min-w-[132px] !rounded-lg !px-6 !py-2.5 max-sm:!w-full ${className}`}
+      >
+        Book a Free Demo
+      </Button>
+      <BookDemoModal isOpen={open} onClose={() => setOpen(false)} />
+    </>
+  );
+}

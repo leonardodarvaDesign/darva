@@ -15,10 +15,10 @@ const COLUNAS = [
   {
     titulo: "Solutions",
     links: [
-      { label: "Recruitment", href: "/web" },
-      { label: "Workforce", href: "/web" },
-      { label: "Fleet", href: "/web" },
-      { label: "Finance", href: "/web" },
+      { label: "Recruitment", href: "/solutions" },
+      { label: "Workforce", href: "/solutions" },
+      { label: "Fleet", href: "/solutions" },
+      { label: "Finance", href: "/solutions" },
     ],
   },
   {

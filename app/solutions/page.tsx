@@ -6,7 +6,7 @@ import SolutionsPage, {
 } from "@/src/components/solutions/SolutionsPage";
 
 export const metadata: Metadata = {
-  title: "DARVA Web | Smart Logistics",
+  title: "DARVA Solutions | Smart Logistics",
   description:
     "Manage recruitment, workforce, scheduling, fleet and finance from one web platform.",
 };
@@ -27,16 +27,73 @@ const FEATURES: SolutionFeature[] = [
       "Digital onboarding and document collection",
       "Right-to-work and licence checks",
     ],
+    dark: true, // fundo escuro #0B1D1F
+    cta: true, // botão "Book a Free Demo" no fim do texto
     image: "/web/Recruitment.png",
     imageAlt: "DARVA recruitment dashboard",
+    // Imagens que se revezam neste bloco (na ordem).
+    slides: [
+      { src: "/web/Recruitment.png", alt: "DARVA recruitment dashboard" },
+      {
+        src: "/web/Recruitment-Sidemenu.png",
+        alt: "DARVA candidate onboarding side menu",
+        height: 1302,
+      },
+      {
+        src: "/solutions/mobileRecruit.png",
+        alt: "DARVA app onboarding screens on mobile",
+        kind: "mobile",
+        width: 1495,
+        height: 875,
+      },
+    ],
   },
   {
     eyebrow: "Workforce",
     title: "Your entire workforce at a glance",
     description:
       "Profiles, documents, performance and availability for every contractor, always up to date.",
+    bullets: [
+      "Complete contractor profiles with personal, tax, bank and right-to-work details",
+      "Documents organised by type, with expiry dates and upload history",
+      "Driver invoices with weekly earnings, payment status and action log",
+      "Wallets to manage contractor charges, advances and deductions",
+    ],
     image: "/web/workforce.png",
     imageAlt: "DARVA workforce management screen",
+    // Imagens que se revezam neste bloco (na ordem).
+    // "plain": estas já vêm com moldura própria.
+    slides: [
+      { src: "/web/workforce.png", alt: "DARVA workforce management screen" },
+      {
+        src: "/solutions/workforce-Perfil.png",
+        alt: "DARVA contractor profile details",
+        kind: "plain",
+        width: 1510,
+        height: 881,
+      },
+      {
+        src: "/solutions/Documents.png",
+        alt: "DARVA contractor documents",
+        kind: "plain",
+        width: 1504,
+        height: 875,
+      },
+      {
+        src: "/solutions/Driver Invoices.png",
+        alt: "DARVA driver invoices",
+        kind: "plain",
+        width: 1504,
+        height: 875,
+      },
+      {
+        src: "/solutions/Wallets.png",
+        alt: "DARVA contractor wallet with charges and deductions",
+        kind: "plain",
+        width: 1504,
+        height: 875,
+      },
+    ],
   },
   {
     eyebrow: "Schedule",
@@ -64,7 +121,7 @@ const FEATURES: SolutionFeature[] = [
   },
 ];
 
-export default function WebPage() {
+export default function SolutionsRoute() {
   return (
     <>
       <Header />
