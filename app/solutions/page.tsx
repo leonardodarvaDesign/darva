@@ -1,4 +1,6 @@
 import type { Metadata } from "next";
+import { existsSync } from "node:fs";
+import path from "node:path";
 import Header from "@/src/components/layout/Header";
 import Footer from "@/src/components/layout/Footer";
 import SolutionsPage, {
@@ -16,9 +18,38 @@ export const metadata: Metadata = {
 //  Estrutura inicial (rascunho): textos e imagens serão refinados depois.
 // ============================================================================
 
+// Ilustração de cada card: salve em public/solutions com o nome
+// "<Nome>-Ilustra.svg" (ex.: Fleet-Ilustra.svg). Enquanto o arquivo não
+// existir, o card mostra um espaço reservado.
+function ilustra(nome: string) {
+  const arquivo = `${nome}-Ilustra.svg`;
+  const existe = existsSync(
+    path.join(process.cwd(), "public", "solutions", arquivo),
+  );
+  return existe ? `/solutions/${arquivo}` : undefined;
+}
+
 const FEATURES: SolutionFeature[] = [
   {
     eyebrow: "Recruitment",
+    illustration: ilustra("Recruit"),
+    // Texto do modal "View More": cada grupo tem um título e uma lista.
+    details: [
+      {
+        title: "Candidate pipeline and status tracking",
+        items: [
+          "Drive Licence",
+          "Right-to-work",
+          "Bank Statement",
+          "Address Proof",
+          "Profile Photo",
+          "Personal Information",
+          "Employment Status",
+          "National Insurance Number",
+          "Vehicle documents",
+        ],
+      },
+    ],
     title: "Hire and onboard contractors faster",
     description:
       "Track every candidate from application to first day, with documents, checks and onboarding steps in one place.",
@@ -50,6 +81,7 @@ const FEATURES: SolutionFeature[] = [
   },
   {
     eyebrow: "Workforce",
+    illustration: ilustra("Workforce"),
     title: "Your entire workforce at a glance",
     description:
       "Profiles, documents, performance and availability for every contractor, always up to date.",
@@ -97,6 +129,7 @@ const FEATURES: SolutionFeature[] = [
   },
   {
     eyebrow: "Schedule",
+    illustration: ilustra("Schedule"),
     title: "Plan rotas without the spreadsheets",
     description:
       "Build and share schedules, manage availability and keep every route covered.",
@@ -105,6 +138,7 @@ const FEATURES: SolutionFeature[] = [
   },
   {
     eyebrow: "Fleet",
+    illustration: ilustra("Fleet"),
     title: "Keep every vehicle on the road",
     description:
       "Inspections, damage reports, maintenance and hire agreements for your whole fleet.",
@@ -113,11 +147,62 @@ const FEATURES: SolutionFeature[] = [
   },
   {
     eyebrow: "Finance",
+    illustration: ilustra("Finance"),
     title: "Invoices and payments, simplified",
     description:
       "Generate invoices, handle disputes and keep a clear view of every payment.",
     image: "/web/Finance.png",
     imageAlt: "DARVA finance and invoices screen",
+  },
+  // --- Itens novos (textos de rascunho, revisar) ---
+  {
+    eyebrow: "Compliance",
+    illustration: ilustra("Compliance"),
+    title: "Stay compliant without the paperwork",
+    description:
+      "Track expiry dates, right-to-work and licence checks, with automatic alerts before anything lapses.",
+  },
+  {
+    eyebrow: "Maintenance",
+    illustration: ilustra("Maintenance"),
+    title: "Keep vehicles road-ready",
+    description:
+      "Plan services, log repairs and follow every job until the vehicle is back on the road.",
+  },
+  {
+    eyebrow: "Inspections",
+    illustration: ilustra("Inspections"),
+    title: "Vehicle checks from any phone",
+    description:
+      "Daily inspections and damage reports with photos, sent straight to your team.",
+  },
+  {
+    eyebrow: "Documents",
+    illustration: ilustra("Documents"),
+    title: "Every document in one place",
+    description:
+      "Collect, sign and store contractor documents digitally, organised by type and always up to date.",
+  },
+  {
+    eyebrow: "Training",
+    illustration: ilustra("Training"),
+    title: "Train and assess your team",
+    description:
+      "Share training content and assessments, and see who has completed what.",
+  },
+  {
+    eyebrow: "Operations",
+    illustration: ilustra("Operations"),
+    title: "Run daily operations smoothly",
+    description:
+      "Assign tasks, follow progress and keep every depot running on time.",
+  },
+  {
+    eyebrow: "Communication",
+    illustration: ilustra("Communication"),
+    title: "Talk to your whole workforce",
+    description:
+      "Send updates and notifications, and let contractors reach the right department directly.",
   },
 ];
 
@@ -132,6 +217,7 @@ export default function SolutionsRoute() {
           title="Manage your entire operation from one platform"
           description="From recruitment to finance, every department connected in a single web platform built for logistics."
           features={FEATURES}
+          layout="cards"
         />
       </main>
       <Footer />

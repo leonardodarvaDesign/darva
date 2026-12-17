@@ -23,7 +23,7 @@ export type FeatureSlide = {
 //  AJUSTES
 // ============================================================================
 
-const TEMPO_POR_IMAGEM = 3; // segundos que cada imagem fica na tela
+const TEMPO_POR_IMAGEM = 5; // segundos que cada imagem fica na tela
 const DURACAO_TRANSICAO = 0.65; // segundos da animação de troca
 
 // ============================================================================

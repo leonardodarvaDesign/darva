@@ -2,6 +2,7 @@ import Container from "@/src/components/ui/Container";
 import Button from "@/src/components/ui/Button";
 import Image from "next/image";
 import DemoButton from "@/src/components/solutions/DemoButton";
+import SolutionCards from "@/src/components/solutions/SolutionCards";
 import FeatureMedia, {
   type FeatureSlide,
 } from "@/src/components/solutions/FeatureMedia";
@@ -15,8 +16,12 @@ export type SolutionFeature = {
   title: string;
   description: string;
   bullets?: string[]; // lista opcional de destaques
-  image: string; // caminho dentro de /public (ex.: "/web/Fleet.png")
-  imageAlt: string;
+  // Modal "View More" (página Solutions): grupos com um título e uma lista.
+  details?: { title: string; items: string[] }[];
+  image?: string; // caminho dentro de /public (ex.: "/web/Fleet.png")
+  imageAlt?: string;
+  // Ilustração do card (página Solutions). Ex.: "/solutions/Fleet-Ilustra.svg".
+  illustration?: string;
   // Opcional: várias imagens que se revezam (só na página Solutions).
   // Se não tiver, mostra só a `image`.
   slides?: FeatureSlide[];
@@ -30,6 +35,9 @@ type SolutionsPageProps = {
   title: string;
   description: string;
   features: SolutionFeature[];
+  // "cards": grade de cards com ilustração (página Solutions).
+  // "rows": texto + imagem alternando os lados (página Mobile).
+  layout?: "rows" | "cards";
 };
 
 // Dimensões reais das imagens em /public (usadas para evitar "pulos" no layout).
@@ -44,13 +52,21 @@ export default function SolutionsPage({
   title,
   description,
   features,
+  layout = "rows",
 }: SolutionsPageProps) {
   const size = IMAGE_SIZE[variant];
 
   return (
     <>
       {/* Topo da página */}
-      <section className="relative isolate overflow-hidden bg-[#0A2427] pt-36 pb-20 text-white sm:pt-44 sm:pb-28">
+      <section
+        className={[
+          "relative isolate overflow-hidden bg-[#0A2427] text-white",
+          layout === "cards"
+            ? "pt-[120px] pb-[8px] sm:pt-[180px] sm:pb-[42px]"
+            : "pt-36 pb-8 sm:pt-44 sm:pb-28",
+        ].join(" ")}
+      >
         <div
           aria-hidden="true"
           className="absolute inset-0 -z-10 bg-linear-to-b from-[#123d42] to-[#0B1D1F]" 
@@ -65,7 +81,10 @@ export default function SolutionsPage({
         </Container>
       </section>
 
-      {/* Lista de funcionalidades: texto + imagem, alternando os lados */}
+      {layout === "cards" ? (
+        <SolutionCards features={features} />
+      ) : (
+      /* Lista de funcionalidades: texto + imagem, alternando os lados */
       <section id="features" className="bg-white">
         {features.map((feature, index) => {
           const imageFirst = index % 2 === 1;
@@ -163,7 +182,7 @@ export default function SolutionsPage({
                         dark={dark}
                         slides={
                           feature.slides ?? [
-                            { src: feature.image, alt: feature.imageAlt },
+                            { src: feature.image ?? "", alt: feature.imageAlt ?? "" },
                           ]
                         }
                       />
@@ -176,8 +195,8 @@ export default function SolutionsPage({
                       ].join(" ")}
                     >
                       <Image
-                        src={feature.image}
-                        alt={feature.imageAlt}
+                        src={feature.image ?? ""}
+                        alt={feature.imageAlt ?? ""}
                         width={size.width}
                         height={size.height}
                         sizes="280px"
@@ -191,6 +210,7 @@ export default function SolutionsPage({
           );
         })}
       </section>
+      )}
 
       {/* Chamada final */}
       <section className="bg-[#0A2427] py-20 text-white sm:py-24">
