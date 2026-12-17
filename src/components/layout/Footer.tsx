@@ -11,14 +11,25 @@ import Container from "@/src/components/ui/Container";
 const DESCRICAO =
   "Manage with less operational effort. A solution designed for companies that want to scale safely.";
 
+// Solutions: cada link abre a página Solutions com o modal do item aberto.
+// O nome depois de "/solutions#" é a etiqueta do card em minúsculas.
+// São mostrados em 2 colunas de 6.
 const COLUNAS = [
   {
     titulo: "Solutions",
     links: [
-      { label: "Recruitment", href: "/solutions" },
-      { label: "Workforce", href: "/solutions" },
-      { label: "Fleet", href: "/solutions" },
-      { label: "Finance", href: "/solutions" },
+      { label: "Recruitment", href: "/solutions#recruitment" },
+      { label: "Workforce", href: "/solutions#workforce" },
+      { label: "Schedule", href: "/solutions#schedule" },
+      { label: "Fleet", href: "/solutions#fleet" },
+      { label: "Finance", href: "/solutions#finance" },
+      { label: "Compliance", href: "/solutions#compliance" },
+      { label: "Maintenance", href: "/solutions#maintenance" },
+      { label: "Inspections", href: "/solutions#inspections" },
+      { label: "Documents", href: "/solutions#documents" },
+      { label: "Training", href: "/solutions#training" },
+      { label: "Operations", href: "/solutions#operations" },
+      { label: "Communication", href: "/solutions#communication" },
     ],
   },
   {
@@ -58,6 +69,35 @@ const SOCIAL = [
   { name: "Instagram", href: REDES_SOCIAIS.instagram, icon: "/icons/social/insta.svg" },
   { name: "X", href: REDES_SOCIAIS.x, icon: "/icons/social/x.svg" },
 ];
+
+// Links para /solutions#item usam <a> comum: assim, mesmo estando na própria
+// página Solutions, o clique abre o modal do item.
+function LinkRodape({
+  href,
+  className,
+  children,
+}: {
+  href: string;
+  className: string;
+  children: React.ReactNode;
+}) {
+  if (href.startsWith("/solutions#")) {
+    return (
+      <a href={href} className={className}>
+        {children}
+      </a>
+    );
+  }
+  return (
+    <Link href={href} className={className}>
+      {children}
+    </Link>
+  );
+}
+
+// Lista da coluna: "Solutions" vira 2 colunas de 6 itens.
+const listaEmColunas = (titulo: string) =>
+  titulo === "Solutions" ? "grid grid-flow-col grid-rows-6 gap-x-8" : "";
 
 export default function Footer() {
   return (
@@ -102,15 +142,15 @@ export default function Footer() {
                     />
                   </summary>
                   <nav aria-label={coluna.titulo} className="px-3 pb-3">
-                    <ul>
+                    <ul className={listaEmColunas(coluna.titulo)}>
                       {coluna.links.map((link) => (
                         <li key={link.label}>
-                          <Link
+                          <LinkRodape
                             href={link.href}
                             className="flex min-h-11 items-center !px-2 !py-0 text-[15px] !text-white/75 transition-colors hover:!text-primary"
                           >
                             {link.label}
-                          </Link>
+                          </LinkRodape>
                         </li>
                       ))}
                     </ul>
@@ -149,19 +189,21 @@ export default function Footer() {
             </nav>
 
             {/* Tablet e desktop: colunas */}
-            <div className="hidden gap-x-16 gap-y-10 sm:grid sm:grid-cols-3">
+            <div className="hidden gap-x-12 gap-y-10 sm:grid sm:grid-cols-[auto_auto_auto] lg:gap-x-16">
               {COLUNAS.map((coluna) => (
                 <nav key={coluna.titulo} aria-label={coluna.titulo}>
                   <h2 className="text-lg font-semibold">{coluna.titulo}</h2>
-                  <ul className="mt-2 space-y-2">
+                  <ul
+                    className={`mt-2 ${listaEmColunas(coluna.titulo) || "grid"} gap-y-2`}
+                  >
                     {coluna.links.map((link) => (
                       <li key={link.label}>
-                        <Link
+                        <LinkRodape
                           href={link.href}
                           className="!p-0 text-[15px] !text-white/75 transition-colors hover:!text-primary"
                         >
                           {link.label}
-                        </Link>
+                        </LinkRodape>
                       </li>
                     ))}
                   </ul>
@@ -169,7 +211,7 @@ export default function Footer() {
               ))}
 
               <nav aria-label="Social media">
-                <h2 className="text-lg font-semibold">Links</h2>
+                <h2 className="text-lg font-semibold">Follow Us</h2>
                 <ul className="mt-2.5 flex items-center gap-4">
                   {SOCIAL.map((item) => (
                     <li key={item.name}>

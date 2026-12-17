@@ -57,6 +57,12 @@ const TEMAS: Record<
   },
 };
 
+// Nome usado no endereço de cada solução: "Recruitment" -> "recruitment".
+// O footer usa os mesmos nomes: /solutions#recruitment, /solutions#workforce...
+export function slugSolucao(nome: string) {
+  return nome.trim().toLowerCase().replace(/\s+/g, "-");
+}
+
 export default function SolutionCards({
   features,
 }: {
@@ -66,6 +72,40 @@ export default function SolutionCards({
   const inView = useInView(ref, { once: true, amount: 0.1 });
   const reduceMotion = useReducedMotion();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
+
+  // Links do tipo /solutions#recruitment (ex.: no footer) abrem o modal do item.
+  // O nome depois do # é a etiqueta do card em minúsculas, sem espaços.
+  useEffect(() => {
+    const abrirPeloEndereco = () => {
+      const alvo = decodeURIComponent(window.location.hash.slice(1));
+      if (!alvo) return;
+      const index = features.findIndex(
+        (feature) => slugSolucao(feature.eyebrow) === slugSolucao(alvo),
+      );
+      if (index === -1) return;
+      document.getElementById("features")?.scrollIntoView({ block: "start" });
+      setOpenIndex(index);
+    };
+    // Espera a página montar antes de abrir (vindo de outra página).
+    const espera = window.setTimeout(abrirPeloEndereco, 0);
+    window.addEventListener("hashchange", abrirPeloEndereco);
+    return () => {
+      window.clearTimeout(espera);
+      window.removeEventListener("hashchange", abrirPeloEndereco);
+    };
+  }, [features]);
+
+  const fecharModal = () => {
+    setOpenIndex(null);
+    // Limpa o #item do endereço, para o mesmo link funcionar de novo.
+    if (window.location.hash) {
+      window.history.replaceState(
+        null,
+        "",
+        window.location.pathname + window.location.search,
+      );
+    }
+  };
 
   return (
     <section
@@ -152,7 +192,7 @@ export default function SolutionCards({
 
       <FeatureDialog
         feature={openIndex === null ? null : features[openIndex]}
-        onClose={() => setOpenIndex(null)}
+        onClose={fecharModal}
       />
     </section>
   );

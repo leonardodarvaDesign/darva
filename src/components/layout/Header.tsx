@@ -192,12 +192,6 @@ export default function Header() {
               </Link>
             );
           })}
-          <a
-            href="/#login"
-            className="ui-button hidden rounded-md px-2 py-2 text-sm font-Regular text-white/75 transition-colors hover:text-white lg:inline-flex lg:px-3 hover:bg-white/10"
-          >
-            Login
-          </a>
           <Button
             href="/#contact"
             className="!max-h-none !min-h-8 shrink-0 whitespace-nowrap !rounded-xl !px-3 !text-sm sm:!min-h-8 sm:!px-5 sm:!text-sm lg:!px-7"
@@ -248,15 +242,6 @@ export default function Header() {
                   </li>
                 );
               })}
-              <li className="mt-2 border-t border-white/10 pt-2">
-                <a
-                  href="/#login"
-                  onClick={() => setMenuOpen(false)}
-                  className="flex rounded-lg px-3 py-3 text-base text-white/80 transition-colors hover:bg-white/10 hover:text-white"
-                >
-                  Login
-                </a>
-              </li>
             </ul>
           </motion.nav>
         )}

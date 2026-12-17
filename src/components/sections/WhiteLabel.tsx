@@ -273,7 +273,7 @@ export default function WhiteLabel() {
     <section
       id="white-label"
       aria-labelledby="white-label-title"
-      className="overflow-hidden bg-[#FAFAFA] py-20 sm:py-28"
+      className="overflow-hidden bg-[#FAFAFA] py-20 sm:py-28 lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:pt-[max(96px,12svh)] lg:pb-[clamp(40px,6svh,112px)]"
     >
       <Container>
         <div ref={ref} className="mx-auto max-w-[1126px]">
@@ -422,7 +422,7 @@ export default function WhiteLabel() {
           {/* Aparelhos */}
           <div
             ref={devicesRef}
-            className="relative mx-auto mt-10 aspect-[100/61] w-full sm:mt-12 sm:aspect-[100/48.6]"
+            className="relative mx-auto mt-10 aspect-[100/61] w-full sm:mt-12 sm:aspect-[100/48.6] lg:max-w-[calc((100svh-390px)*100/48.6)]"
             style={palette}
           >
             {/* MacBook com a tela de login */}

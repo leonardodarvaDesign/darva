@@ -145,13 +145,16 @@ export default function AppShowcase() {
   }
 
   return (
-    <section id="about" className="overflow-hidden bg-primary py-20 min-[45rem]:py-[140px]">
+    <section
+      id="about"
+      className="overflow-hidden bg-primary py-20 min-[45rem]:py-[140px] lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:pt-[max(96px,12svh)] lg:pb-[clamp(40px,6svh,140px)]"
+    >
       <div className="mx-auto w-full max-w-[1126px] px-6">
         {/*
           Desktop (≥1024px): texto + cards + botões à esquerda, celular à direita.
           Celular/tablet: texto → carrossel de cards → celular → botões.
         */}
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,620px)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-12">
+        <div className="grid gap-10 lg:grid-cols-[minmax(0,620px)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-[clamp(20px,4svh,48px)]">
           {/* Texto + cards */}
           <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:self-end">
             <header>
@@ -174,7 +177,7 @@ export default function AppShowcase() {
             <nav
               ref={cardsRef}
               aria-label="Darva app features"
-              className="-mx-6 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 py-3 [scrollbar-width:none] lg:mx-0 lg:mt-8 lg:grid lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-4 lg:gap-x-5 lg:gap-y-4 lg:overflow-visible lg:px-0 lg:py-0 [&::-webkit-scrollbar]:hidden"
+              className="-mx-6 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 py-3 [scrollbar-width:none] lg:mx-0 lg:mt-[clamp(16px,3svh,32px)] lg:grid lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-4 lg:gap-x-5 lg:gap-y-4 lg:overflow-visible lg:px-0 lg:py-0 [&::-webkit-scrollbar]:hidden"
             >
               {appFeatures.map(({ title, icon }, index) => {
                 const isActive = index === activeIndex;
@@ -186,7 +189,7 @@ export default function AppShowcase() {
                     aria-pressed={isActive}
                     onClick={() => selectFeature(index)}
                     className={[
-                      "flex min-h-[52px] shrink-0 cursor-pointer snap-center items-center gap-2.5 whitespace-nowrap rounded-xl px-4 text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1D1F] lg:min-h-[60px] lg:w-full lg:px-5",
+                      "flex min-h-[52px] shrink-0 cursor-pointer snap-center items-center gap-2.5 whitespace-nowrap rounded-xl px-4 text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1D1F] lg:min-h-[clamp(44px,7svh,60px)] lg:w-full lg:px-5",
                       isActive
                         ? "bg-white text-[#0B1D1F] shadow-[0_6px_16px_rgba(11,29,31,0.18)]"
                         : "bg-white/45 text-[#0B1D1F]/65 hover:bg-white/70 hover:text-[#0B1D1F]",
@@ -219,7 +222,7 @@ export default function AppShowcase() {
                 aria-hidden="true"
                 className="absolute left-1/2 top-1/2 size-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/40 blur-3xl"
               />
-              <div className="relative z-10 aspect-[301/650] w-full max-w-[260px] sm:max-w-[301px]">
+              <div className="relative z-10 aspect-[301/650] w-full max-w-[260px] sm:max-w-[301px] lg:max-w-[min(301px,calc((100svh-280px)*301/650))]">
                 <AnimatePresence initial={false}>
                   <motion.div
                     key={`${activeFeature.title}-${featureCycle}`}

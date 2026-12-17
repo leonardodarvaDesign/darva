@@ -118,7 +118,7 @@ export default function WhatIsDarva() {
     <section
       id="what-is-darva"
       aria-labelledby="what-is-darva-title"
-      className="py-20 sm:py-28 lg:py-36"
+      className="py-20 sm:py-28 lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:pt-[max(96px,12svh)] lg:pb-[clamp(40px,8svh,144px)]"
       style={{ backgroundColor: COR_FUNDO }}
     >
       <Container>

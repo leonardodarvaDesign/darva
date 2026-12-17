@@ -157,7 +157,10 @@ export default function SolutionsOverview() {
   }
 
   return (
-    <section id="solutions" className="py-20 sm:py-28">
+    <section
+      id="solutions"
+      className="py-20 sm:py-28 lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:pt-[max(96px,12svh)] lg:pb-[clamp(40px,6svh,112px)]"
+    >
       {/* No celular (<640px) os botões vão para baixo da imagem (order-last). */}
       <div className="mx-auto flex w-full max-w-[1126px] flex-col px-6 sm:block">
         <header className="max-sm:contents sm:flex sm:flex-row sm:items-center sm:justify-between sm:gap-5">
@@ -228,7 +231,8 @@ export default function SolutionsOverview() {
           })}
         </nav>
 
-        <div className="mt-2">
+        {/* No computador a imagem diminui em telas baixas para a seção caber na tela. */}
+        <div className="mt-2 w-full lg:mx-auto lg:max-w-[calc((100svh-330px)*805/464)]">
           {activeCapability.media.type === "video" ? (
             <video
               key={activeCapability.title}
