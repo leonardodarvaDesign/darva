@@ -209,7 +209,7 @@ export default function FAQ() {
                   animate={show ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
                   transition={enter(0.3 + index * INTERVALO_ENTRE_PERGUNTAS)}
                   className={[
-                    "rounded-xl border-2 transition-colors duration-300",
+                    "rounded-xl transition-colors duration-300",
                     isOpen
                       ? "border-[#0B1D1F] bg-white shadow-[0_6px_16px_rgba(11,29,31,0.18)]"
                       : "border-transparent bg-white/45 hover:bg-white/70",
