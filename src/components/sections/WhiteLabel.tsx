@@ -18,10 +18,10 @@ import { HexColorInput, HexColorPicker } from "react-colorful";
 //  TEXTOS — edite o que está entre aspas.
 // ============================================================================
 
-const ETIQUETA = "White Label";
+
 const TITULO = "Our Technology. Your Brand.";
 const TEXTO =
-  "DARVA's white-label capabilities allow your business to maintain its identity whilst benefiting from powerful, integrated logistics technology.";
+  "DARVA's capabilities allow your business to maintain its identity whilst benefiting from powerful, integrated logistics technology.";
 const BOTAO_COR = "Your Brand Color";
 const BOTAO_LOGO = "Upload your brand";
 const DICA_LOGO =
@@ -278,14 +278,7 @@ export default function WhiteLabel() {
       <Container>
         <div ref={ref} className="mx-auto max-w-[1126px]">
           {/* Cabeçalho */}
-          <motion.p
-            className="text-sm font-semibold uppercase tracking-[0.06em] text-primary"
-            initial={hidden}
-            animate={show ? visible : hidden}
-            transition={enter(0)}
-          >
-            {ETIQUETA}
-          </motion.p>
+          
           <motion.h2
             id="white-label-title"
             className="mt-1 font-display font-normal leading-[1.1] text-[#202020]"
@@ -297,7 +290,7 @@ export default function WhiteLabel() {
             {TITULO}
           </motion.h2>
           <motion.p
-            className="mt-3 max-w-[760px] leading-relaxed text-[#6b6b6b]"
+            className="mt-3 leading-relaxed text-[#6b6b6b]"
             initial={hidden}
             animate={show ? visible : hidden}
             transition={enter(0.2)}
