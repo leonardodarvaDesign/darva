@@ -19,7 +19,13 @@ import {
 } from "lucide-react";
 import { motion, useInView, useReducedMotion } from "motion/react";
 import Image from "next/image";
-import { useRef, useState, type ComponentType } from "react";
+import {
+  useEffect,
+  useRef,
+  useState,
+  type ComponentType,
+  type WheelEvent,
+} from "react";
 
 // ============================================================================
 //  TEXTOS E IMAGENS — edite o que está entre aspas.
@@ -48,8 +54,8 @@ const CARDS = [
     titulo: "Up to 80% of human resources reduction",
     descricao:
       "Less manual admin, fewer spreadsheets and leaner back-office teams as your business grows.",
-    imagem: "/why-darva/reduction",
-    zoom: { de: [20, 25], para: [70, 65] },
+    imagem: "/web/dashboard.png",
+    zoom: { de: [42, 34], para: [70, 65] },
   },
   {
     icone: "onboarding",
@@ -144,15 +150,21 @@ const CARDS = [
 // ============================================================================
 
 const COR_FUNDO = "#0B1D1F";
-const CARD_INICIAL = 2; // card que começa em destaque (0 = o primeiro, 2 = o terceiro)
+const CARD_INICIAL = 2; // card que começa no centro (0 = o primeiro, 2 = o terceiro)
 const LARGURA_CARD_DESTAQUE = 560; // largura do card em destaque no desktop (px)
-const LARGURA_CARD_FECHADO = 220; // largura dos outros cards no desktop (px)
+const LARGURA_CARD_FECHADO = 400; // largura dos outros cards no desktop (px)
+const ESPACO_ENTRE_CARDS = 24; // espaço entre os cards (px)
+const LARGURA_CARD_CELULAR = 0.82; // largura do card no celular (0.82 = 82% da tela)
 const ALTURA_CARDS = 460; // altura do card em destaque no desktop (px)
-const ALTURA_CARD_FECHADO = 320; // altura dos outros cards no desktop (px)
-const DURACAO_EXPANSAO = 0.45; // tempo do card abrindo/fechando (segundos)
-const AUMENTO_DA_TELA = 2.1; // quanto a tela aparece ampliada (2 = o dobro)
-const AUMENTO_CELULAR = 0.62; // tamanho da tela do app no card (1 = largura toda do card)
-const DURACAO_PASSEIO = 11; // segundos para ir de um ponto ao outro da tela
+const ALTURA_CARD_FECHADO = 370; // altura dos outros cards no desktop (px)
+const OPACIDADE_OUTROS = 0.45; // quão visíveis ficam os cards dos lados (1 = totalmente)
+const TEMPO_TELA_INTEIRA = 1.5; // segundos mostrando a tela inteira antes de trocar de card
+const DURACAO_EXPANSAO = 0.55; // tempo do carrossel andando um card (segundos)
+const AUMENTO_DA_TELA = 1; // 1 = tela inteira no card (é como a tela termina)
+const AUMENTO_CELULAR = 0.28; // tamanho do celular no card (0.28 = celular inteiro na altura do card)
+const ZOOM_INICIAL = 2.2; // quanto a tela começa ampliada no detalhe (1 = sem zoom)
+const PAUSA_NO_DETALHE = 0.8; // segundos parada no detalhe antes de abrir
+const DURACAO_ZOOM = 3.5; // segundos abrindo do detalhe até a tela inteira
 const DURACAO_ENTRADA = 0.6; // tempo dos elementos aparecendo ao rolar a página
 
 // ============================================================================
@@ -222,14 +234,14 @@ const ICONES: Record<
 };
 
 // Telas do computador (2252 × 1300) e do celular (609 × 1237), e a moldura
-// onde aparecem (16 : 10).
+// onde aparecem (mesma proporção das telas do computador).
 const TELA_COMPUTADOR = {
   largura: 2252,
   altura: 1300,
   aumento: AUMENTO_DA_TELA,
 };
 const TELA_CELULAR = { largura: 609, altura: 1237, aumento: AUMENTO_CELULAR };
-const PROPORCAO_MOLDURA = 16 / 10;
+const PROPORCAO_MOLDURA = 2252 / 1300;
 
 // Converte um ponto da tela (em %) no deslocamento da imagem ampliada,
 // sem deixar aparecer borda vazia (se a imagem for menor que a moldura,
@@ -269,48 +281,60 @@ function TelaComZoom({
 }: {
   src: string | null;
   alt: string;
-  zoom: { de: readonly [number, number]; para: readonly [number, number] };
+  zoom: { de: readonly [number, number]; para?: readonly [number, number] };
   ativo: boolean;
   celular?: boolean;
 }) {
   const reduceMotion = useReducedMotion();
   const tela = celular ? TELA_CELULAR : TELA_COMPUTADOR;
-  const de = deslocamento(zoom.de, tela);
-  const para = deslocamento(zoom.para, tela);
-  const passeando = ativo && !reduceMotion;
+  // Posição da imagem na moldura (centralizada quando é menor, como o celular).
+  const posicao = deslocamento([50, 50], tela);
+  // Ponto onde o zoom começa (ex.: os KPIs). No celular, o aparelho fica no
+  // meio do card, então só a altura do ponto conta.
+  const [px, py] = zoom.de;
+  const origem = celular ? `50% ${py}%` : `${px}% ${py}%`;
+  const animando = ativo && !reduceMotion;
 
   return (
     <span
-      className={`relative block aspect-[16/10] w-full overflow-hidden rounded-2xl shadow-[0_10px_28px_rgba(11,29,31,0.25)] ${
+      className={`relative block aspect-[2252/1300] w-full overflow-hidden rounded-2xl shadow-[0_10px_28px_rgba(11,29,31,0.25)] ${
         celular ? "bg-[#eef6f7]" : "bg-white"
       }`}
     >
       {src ? (
+        // Começa ampliada num detalhe da tela e vai abrindo até mostrar a
+        // tela inteira, onde fica parada.
         <motion.span
-          className="absolute left-0 top-0 block"
-          style={{ width: `${tela.aumento * 100}%` }}
-          initial={de}
-          animate={passeando ? { x: [de.x, para.x], y: [de.y, para.y] } : de}
+          className="absolute inset-0 block"
+          style={{ transformOrigin: origem }}
+          initial={{ scale: reduceMotion ? 1 : ZOOM_INICIAL }}
+          animate={{ scale: animando || reduceMotion ? 1 : ZOOM_INICIAL }}
           transition={
-            passeando
+            animando
               ? {
-                  duration: DURACAO_PASSEIO,
-                  ease: "easeInOut",
-                  repeat: Infinity,
-                  repeatType: "reverse",
-                  delay: 0.5,
+                  duration: DURACAO_ZOOM,
+                  ease: [0.45, 0, 0.2, 1],
+                  delay: PAUSA_NO_DETALHE,
                 }
-              : { duration: 0.4 }
+              : { duration: reduceMotion ? 0 : 0.6 }
           }
         >
-          <Image
-            src={src}
-            alt={alt}
-            width={tela.largura}
-            height={tela.altura}
-            sizes={celular ? "600px" : "1200px"}
-            className="block h-auto w-full max-w-none"
-          />
+          <span
+            className="absolute left-0 top-0 block"
+            style={{
+              width: `${tela.aumento * 100}%`,
+              transform: `translate(${posicao.x}, ${posicao.y})`,
+            }}
+          >
+            <Image
+              src={src}
+              alt={alt}
+              width={tela.largura}
+              height={tela.altura}
+              sizes={celular ? "600px" : "1200px"}
+              className="block h-auto w-full max-w-none"
+            />
+          </span>
         </motion.span>
       ) : (
         // Espaço reservado até a imagem ser adicionada em public/why-darva/
@@ -333,29 +357,85 @@ export default function WhyDarva({
   const inView = useInView(ref, { once: true, amount: 0.2 });
   const reduceMotion = useReducedMotion();
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
-  const [active, setActive] = useState(CARD_INICIAL);
 
-  // Hover no desktop sem a tela "andar":
-  // 1. O card que abre fica parado embaixo do mouse (o carrossel compensa
-  //    a mudança de largura dos outros cards enquanto a animação acontece).
-  // 2. Depois que um card abre, outro só abre quando o mouse se mexer de
-  //    verdade — evita a reação em cadeia de cards abrindo sozinhos.
-  const mouseParado = useRef<{ x: number; y: number } | null>(null);
-  const abrirNoHover = (index: number, card: HTMLElement) => {
-    if (index === active) return;
+  // Carrossel infinito: "posicao" só cresce ou diminui (nunca volta ao
+  // começo), e cada card mostrado é CARDS[posicao + distância, dando a volta].
+  const [posicao, setPosicao] = useState(CARD_INICIAL);
+  const total = CARDS.length;
+  const indice = (v: number) => ((v % total) + total) % total;
+  const andar = (passos: number) => setPosicao((p) => p + passos);
+
+  // Troca sozinho: quando o zoom do card do centro termina e a tela inteira
+  // fica um pouco à mostra, passa para o próximo card. Para enquanto o mouse
+  // está sobre o carrossel.
+  const [pausado, setPausado] = useState(false);
+
+  // Tamanho da tela: no desktop o card do centro é mais largo; no celular
+  // todos têm a mesma largura.
+  const [desktop, setDesktop] = useState(true);
+  const [larguraTrilho, setLarguraTrilho] = useState(1200);
+  useEffect(() => {
     const trilho = trilhoRef.current;
-    const antes = card.getBoundingClientRect().left;
-    setActive(index);
-    if (!trilho) return;
-    const duracao = (reduceMotion ? 0 : DURACAO_EXPANSAO * 1000) + 80;
-    let inicio = 0;
-    const compensar = (agora: number) => {
-      if (!inicio) inicio = agora;
-      trilho.scrollLeft += card.getBoundingClientRect().left - antes;
-      if (agora - inicio < duracao) requestAnimationFrame(compensar);
+    const media = window.matchMedia("(min-width: 1024px)");
+    const medir = () => {
+      setDesktop(media.matches);
+      if (trilho) setLarguraTrilho(trilho.clientWidth);
     };
-    requestAnimationFrame(compensar);
+    medir();
+    const observador = new ResizeObserver(medir);
+    if (trilho) observador.observe(trilho);
+    media.addEventListener("change", medir);
+    return () => {
+      observador.disconnect();
+      media.removeEventListener("change", medir);
+    };
+  }, []);
+
+  const larguraCelular = Math.min(420, larguraTrilho * LARGURA_CARD_CELULAR);
+  const larguraCentro = desktop ? LARGURA_CARD_DESTAQUE : larguraCelular;
+  const larguraLado = desktop ? LARGURA_CARD_FECHADO : larguraCelular * 0.88;
+  // Distância (em px) do meio do carrossel até o meio do card "d" posições
+  // ao lado do card do centro.
+  const deslocamentoCard = (d: number) =>
+    d === 0
+      ? 0
+      : Math.sign(d) *
+        (larguraCentro / 2 +
+          ESPACO_ENTRE_CARDS +
+          (Math.abs(d) - 1) * (larguraLado + ESPACO_ENTRE_CARDS) +
+          larguraLado / 2);
+
+  // Cards desenhados: o do centro e 6 de cada lado (os das pontas ficam
+  // fora da tela, prontos para entrar).
+  const LADO = 6;
+  const visiveis = Array.from(
+    { length: LADO * 2 + 1 },
+    (_, i) => posicao - LADO + i,
+  );
+
+  // Arrastar (dedo ou mouse) e rolar para o lado no trackpad.
+  const arraste = useRef<{ x: number; arrastou: boolean } | null>(null);
+  const rodinha = useRef({ soma: 0, ultimo: 0 });
+  const aoRolar = (e: WheelEvent) => {
+    if (Math.abs(e.deltaX) <= Math.abs(e.deltaY)) return;
+    const agora = e.timeStamp;
+    const r = rodinha.current;
+    if (agora - r.ultimo < 450) return; // um card por gesto
+    r.soma += e.deltaX;
+    if (Math.abs(r.soma) > 40) {
+      andar(r.soma > 0 ? 1 : -1);
+      r.soma = 0;
+      r.ultimo = agora;
+    }
   };
+
+  useEffect(() => {
+    if (!inView || pausado || reduceMotion) return;
+    const espera =
+      (PAUSA_NO_DETALHE + DURACAO_ZOOM + TEMPO_TELA_INTEIRA) * 1000;
+    const timer = window.setTimeout(() => andar(1), espera);
+    return () => window.clearTimeout(timer);
+  }, [posicao, inView, pausado, reduceMotion]);
 
   const show = inView || !!reduceMotion;
   const enter = (delay: number) => ({
@@ -365,24 +445,9 @@ export default function WhyDarva({
   });
   const hidden = { opacity: 0, y: 16 };
   const visible = { opacity: 1, y: 0 };
-
-  // Setas: destacam o card anterior/seguinte e rolam o carrossel até ele.
-  const irPara = (index: number) => {
-    const novo = (index + CARDS.length) % CARDS.length;
-    setActive(novo);
-    // Espera o card abrir antes de centralizar.
-    window.setTimeout(
-      () => {
-        const trilho = trilhoRef.current;
-        const card = trilho?.children[novo] as HTMLElement | undefined;
-        if (!trilho || !card) return;
-        trilho.scrollTo({
-          left: card.offsetLeft - (trilho.clientWidth - card.offsetWidth) / 2,
-          behavior: reduceMotion ? "auto" : "smooth",
-        });
-      },
-      reduceMotion ? 0 : DURACAO_EXPANSAO * 1000,
-    );
+  const tempo = {
+    duration: reduceMotion ? 0 : DURACAO_EXPANSAO,
+    ease: [0.4, 0, 0.2, 1] as const,
   };
 
   return (
@@ -416,7 +481,7 @@ export default function WhyDarva({
               </p>
             </motion.header>
 
-            {/* Carrossel horizontal: arraste, use o trackpad ou as setas. */}
+            {/* Carrossel infinito: o card do centro fica em foco. */}
             <motion.div
               className="lg:col-span-2"
               initial={hidden}
@@ -425,123 +490,121 @@ export default function WhyDarva({
             >
               <ul
                 ref={trilhoRef}
-                // Guarda onde o mouse estava quando um card abriu; libera o
-                // próximo hover só depois que o mouse andar alguns pixels.
-                onPointerMove={(e) => {
-                  const p = mouseParado.current;
-                  if (
-                    p &&
-                    Math.abs(e.clientX - p.x) + Math.abs(e.clientY - p.y) > 12
-                  ) {
-                    mouseParado.current = null;
+                aria-label="Why DARVA"
+                onWheel={aoRolar}
+                onPointerEnter={(e) => {
+                  if (e.pointerType === "mouse") setPausado(true);
+                }}
+                onPointerLeave={() => setPausado(false)}
+                onPointerDown={(e) => {
+                  arraste.current = { x: e.clientX, arrastou: false };
+                }}
+                onPointerUp={(e) => {
+                  const a = arraste.current;
+                  if (!a) return;
+                  const dx = e.clientX - a.x;
+                  if (Math.abs(dx) > 40) {
+                    a.arrastou = true;
+                    andar(dx < 0 ? 1 : -1);
                   }
                 }}
-                aria-label="Why DARVA"
-                // Altura travada no desktop: enquanto um card fecha e outro abre,
-                // a seção não encolhe — assim a página não "pula".
-                style={{ ["--why-altura-max" as string]: `${ALTURA_CARDS}px` }}
-                className="relative -mx-6 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto [overflow-anchor:none] lg:min-h-[calc(var(--why-altura-max)+0.5rem)] lg:snap-none lg:items-end px-6 pb-2 lg:mx-[calc(50%-50vw)] lg:px-[calc(50vw-50%)] lg:scroll-px-[calc(50vw-50%)] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+                onPointerCancel={() => {
+                  arraste.current = null;
+                }}
+                // Todos os cards ocupam a mesma célula da grade; cada um é
+                // empurrado para o lado pelo deslocamento.
+                className="relative -mx-6 grid touch-pan-y select-none overflow-hidden pt-8 pb-16 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)] lg:mx-[calc(50%-50vw)]"
               >
-                {CARDS.map((card, index) => {
-                  const isActive = index === active;
+                {visiveis.map((v) => {
+                  const d = v - posicao;
+                  const isActive = d === 0;
+                  const card = CARDS[indice(v)];
                   const Icone = ICONES[card.icone];
+                  const nasPontas = Math.abs(d) >= LADO;
                   return (
-                    <li
-                      key={card.titulo}
-                      className="shrink-0 snap-center max-lg:w-[85%] max-lg:max-w-[420px] lg:h-(--why-altura) lg:w-(--why-largura) lg:[transition:width_var(--why-tempo)_ease,height_var(--why-tempo)_ease]"
-                      style={{
-                        // Só no desktop: o card em destaque fica mais largo.
-                        ["--why-largura" as string]: `${
-                          isActive
-                            ? LARGURA_CARD_DESTAQUE
-                            : LARGURA_CARD_FECHADO
-                        }px`,
-                        ["--why-altura" as string]: `${
-                          isActive ? ALTURA_CARDS : ALTURA_CARD_FECHADO
-                        }px`,
-                        ["--why-tempo" as string]: reduceMotion
-                          ? "0s"
-                          : `${DURACAO_EXPANSAO}s`,
+                    <motion.li
+                      key={v}
+                      aria-hidden={nasPontas || undefined}
+                      className="col-start-1 row-start-1 self-center justify-self-center"
+                      initial={false}
+                      animate={{
+                        x: deslocamentoCard(d),
+                        width: isActive ? larguraCentro : larguraLado,
+                        height: desktop
+                          ? isActive
+                            ? ALTURA_CARDS
+                            : ALTURA_CARD_FECHADO
+                          : "auto",
+                        // Os cards dos lados ficam mais apagados.
+                        opacity: isActive ? 1 : OPACIDADE_OUTROS,
                       }}
-                      onMouseEnter={(e) => {
-                        if (mouseParado.current) return;
-                        mouseParado.current = { x: e.clientX, y: e.clientY };
-                        abrirNoHover(index, e.currentTarget);
-                      }}
+                      // Passar o mouse num card do lado deixa ele mais visível.
+                      whileHover={isActive ? undefined : { opacity: 0.85 }}
+                      transition={tempo}
                     >
                       <button
                         type="button"
-                        onClick={() => setActive(index)}
-                        onFocus={() => setActive(index)}
-                        aria-expanded={isActive}
+                        tabIndex={nasPontas ? -1 : undefined}
+                        onClick={() => {
+                          // Depois de arrastar, o "clique" não conta.
+                          if (arraste.current?.arrastou) return;
+                          if (!isActive) andar(d);
+                        }}
+                        aria-current={isActive || undefined}
                         className={[
-                          "flex size-full cursor-pointer flex-col overflow-hidden rounded-[28px] border p-5 text-left transition-colors duration-300",
-                          // Celular/tablet: todos os cards mostram tela e texto.
-                          "max-lg:border-primary/50 max-lg:bg-black/40 max-lg:text-white",
+                          // Todos os cards abertos, no visual azul.
+                          "flex size-full cursor-pointer flex-col overflow-hidden rounded-[28px] border border-primary bg-linear-to-b from-primary to-[#2f9aa6] p-5 text-left text-[#0B1D1F] transition-shadow duration-300",
                           isActive
-                            ? "lg:border-primary lg:bg-linear-to-b lg:from-primary lg:to-[#2f9aa6] lg:text-[#0B1D1F] lg:shadow-[0_18px_44px_rgba(85,197,208,0.25)]"
-                            : "lg:items-center lg:justify-center lg:border-primary/50 lg:bg-black/40 lg:text-center lg:text-white lg:hover:border-primary",
+                            ? "shadow-[0_18px_44px_rgba(85,197,208,0.3)]"
+                            : "shadow-none",
                         ].join(" ")}
                       >
-                        {/* Tela (no desktop, só no card em destaque) */}
-                        <span
-                          className={
-                            isActive ? "block w-full" : "block w-full lg:hidden"
-                          }
-                        >
+                        <span className="block w-full">
                           <TelaComZoom
                             src={resolverImagem(card.imagem, arquivosImagens)}
                             alt={`DARVA ${card.titulo} screen`}
                             zoom={card.zoom}
-                            ativo={isActive}
+                            ativo={isActive && inView}
                             celular={"celular" in card}
                           />
                         </span>
 
-                        {/* Ícone (no desktop, só nos cards fechados) */}
-                        <span
-                          aria-hidden="true"
-                          className={
-                            isActive
-                              ? "hidden"
-                              : "hidden text-primary lg:inline-flex"
-                          }
-                        >
-                          <Icone size={32} strokeWidth={1.6} />
-                        </span>
-
                         <span
                           className={[
-                            "mt-4 block font-display leading-tight",
+                            "mt-4 flex items-center gap-2 font-display leading-tight lg:mt-auto",
                             isActive
-                              ? "text-xl lg:mt-auto lg:text-[24px]"
-                              : "text-xl lg:text-[20px]",
+                              ? "text-xl lg:text-[24px]"
+                              : "text-lg lg:text-[20px]",
                           ].join(" ")}
                         >
+                          <Icone
+                            size={isActive ? 24 : 20}
+                            strokeWidth={1.8}
+                            aria-hidden="true"
+                          />
                           {card.titulo}
                         </span>
 
-                        {/* Descrição: sempre no celular; no desktop só no card em destaque. */}
                         <span
                           className={[
-                            "mt-2 block text-sm leading-relaxed sm:text-[15px] max-lg:text-white/70",
-                            isActive ? "lg:text-[#0B1D1F]/80" : "lg:hidden",
+                            "mt-2 block leading-relaxed text-[#0B1D1F]/80",
+                            isActive ? "text-sm sm:text-[15px]" : "text-sm",
                           ].join(" ")}
                         >
                           {card.descricao}
                         </span>
                       </button>
-                    </li>
+                    </motion.li>
                   );
                 })}
               </ul>
 
               {/* Setas do carrossel */}
-              <div className="mt-6 flex justify-center gap-3 lg:justify-end">
+              <div className="-mt-8 flex justify-center gap-3">
                 <button
                   type="button"
                   aria-label="Previous"
-                  onClick={() => irPara(active - 1)}
+                  onClick={() => andar(-1)}
                   className="grid size-11 cursor-pointer place-items-center rounded-full border border-primary/60 text-primary transition-colors hover:bg-primary hover:text-[#0B1D1F]"
                 >
                   <ChevronLeft size={20} aria-hidden="true" />
@@ -549,7 +612,7 @@ export default function WhyDarva({
                 <button
                   type="button"
                   aria-label="Next"
-                  onClick={() => irPara(active + 1)}
+                  onClick={() => andar(1)}
                   className="grid size-11 cursor-pointer place-items-center rounded-full border border-primary/60 text-primary transition-colors hover:bg-primary hover:text-[#0B1D1F]"
                 >
                   <ChevronRight size={20} aria-hidden="true" />

@@ -83,10 +83,6 @@ export default function FeatureMedia({
                   sizes="(min-width: 800px) 744px, calc(100vw - 48px)"
                   className="absolute inset-0 size-full object-fill"
                 />
-                <div
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 rounded-2xl border border-[#a7a7a7] sm:rounded-2xl"
-                />
               </div>
             ) : (
               <Image
