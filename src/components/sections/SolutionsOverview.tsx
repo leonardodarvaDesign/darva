@@ -2,7 +2,9 @@
 
 import {
   CalendarDays,
+  GraduationCap,
   PoundSterling,
+  ShieldCheck,
   Truck,
   Users,
   UserRound,
@@ -79,7 +81,7 @@ const capabilities: Capability[] = [
       alt: "Vehicle profile preview",
     },
   },
-   {
+  {
     title: "Schedule",
     icon: CalendarDays,
     media: {
@@ -105,7 +107,24 @@ const capabilities: Capability[] = [
       },
     },
   },
- 
+  {
+    title: "Compliance",
+    icon: ShieldCheck,
+    media: {
+      type: "image",
+      src: "/web/Compliance.png",
+      alt: "Compliance solution preview",
+    },
+  },
+  {
+    title: "Training",
+    icon: GraduationCap,
+    media: {
+      type: "image",
+      src: "/web/Training.png",
+      alt: "Training solution preview",
+    },
+  },
 ];
 
 export default function SolutionsOverview() {
@@ -131,7 +150,8 @@ export default function SolutionsOverview() {
     }
 
     tabs.scrollTo({
-      left: activeTab.offsetLeft - (tabs.clientWidth - activeTab.offsetWidth) / 2,
+      left:
+        activeTab.offsetLeft - (tabs.clientWidth - activeTab.offsetWidth) / 2,
       behavior: reduceMotion ? "auto" : "smooth",
     });
   }, [activeIndex, reduceMotion]);
@@ -141,7 +161,9 @@ export default function SolutionsOverview() {
       setRevealedPreview({ index: activeIndex, cycle: previewCycle });
     }, 3_000);
     const nextCapabilityTimeoutId = window.setTimeout(() => {
-      setActiveIndex((currentIndex) => (currentIndex + 1) % capabilities.length);
+      setActiveIndex(
+        (currentIndex) => (currentIndex + 1) % capabilities.length,
+      );
       setPreviewCycle((cycle) => cycle + 1);
     }, 8_000);
 
@@ -176,19 +198,19 @@ export default function SolutionsOverview() {
             </p>
           </div>
           <div className="flex flex-col gap-2 max-sm:order-last max-sm:mt-6 sm:flex-row sm:items-center">
-          <a
-            href="#login"
-            className="ui-button inline-flex min-w-[132px] items-center justify-center rounded-lg max-sm:w-full bg-gray-100 px-6 py-2.5 text-sm font-semibold text-[#292929] transition-colors hover:bg-gray-200 "
-          >
-            See More
-          </a>
-          <Button
-            type="button"
-            onClick={() => setIsDemoModalOpen(true)}
-            className="!max-h-none !min-h-10 shrink-0 !rounded-lg !px-6 !py-2 max-sm:!w-full"
-          >
-            Book a Free Demo
-          </Button>
+            <a
+              href="#login"
+              className="ui-button inline-flex min-w-[132px] items-center justify-center rounded-lg max-sm:w-full bg-gray-100 px-6 py-2.5 text-sm font-semibold text-[#292929] transition-colors hover:bg-gray-200 "
+            >
+              See More
+            </a>
+            <Button
+              type="button"
+              onClick={() => setIsDemoModalOpen(true)}
+              className="!max-h-none !min-h-10 shrink-0 !rounded-lg !px-6 !py-2 max-sm:!w-full"
+            >
+              Book a Free Demo
+            </Button>
           </div>
         </header>
 
@@ -208,20 +230,22 @@ export default function SolutionsOverview() {
                 aria-pressed={isActive}
                 onClick={() => selectCapability(index)}
                 className={[
-                  "flex shrink-0 snap-center items-center gap-2 whitespace-nowrap rounded-[10px] border-2 px-4 py-2.5 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
+                  "flex shrink-0 snap-center items-center gap-1.5 whitespace-nowrap rounded-[10px] border-2 px-2.5 py-2 transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary",
                   isActive
                     ? "border-primary bg-white text-foreground shadow-[0_4px_12px_rgba(0,0,0,0.16)]"
                     : "border-transparent text-muted hover:bg-white/70 hover:text-foreground",
                 ].join(" ")}
               >
                 <Icon
-                  size={isActive ? 18 : 16}
+                  size={isActive ? 16 : 15}
                   strokeWidth={1.8}
                   className={isActive ? "text-foreground" : "text-muted"}
                 />
                 <span
                   className={
-                    isActive ? "text-lg font-semibold" : "text-base font-normal"
+                    isActive
+                      ? "text-[15px] font-semibold"
+                      : "text-sm font-normal"
                   }
                 >
                   {title}

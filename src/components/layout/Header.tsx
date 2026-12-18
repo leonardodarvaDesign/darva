@@ -105,6 +105,10 @@ import { Menu, X } from "lucide-react";
 import { AnimatePresence, motion } from "motion/react";
 import { useEffect, useState } from "react";
 
+// Quanto da hero precisa ser rolado para o header aparecer antes do fim do
+// vídeo (0.5 = metade da altura da tela).
+const PARTE_DA_HERO_ROLADA = 0.5;
+
 // Links do menu. "/#..." leva a uma seção da home (funciona de qualquer página);
 // "/solutions", "/mobile" e "/pricing" são páginas próprias.
 const navigation = [
@@ -122,15 +126,36 @@ export default function Header() {
   const [videoEnded, setVideoEnded] = useState(false);
   // Menu do celular/tablet (telas menores que 1024px).
   const [menuOpen, setMenuOpen] = useState(false);
-  // Na home o header espera o vídeo da hero terminar; nas outras páginas
-  // aparece direto.
-  const isVisible = !isHome || videoEnded;
+  // Na home, true quando a página já rolou para fora da hero.
+  const [pastHero, setPastHero] = useState(false);
+  // Na home o header aparece quando o vídeo da hero termina OU quando a
+  // página sai da hero pela rolagem. Nas outras páginas aparece direto.
+  const isVisible = !isHome || videoEnded || pastHero;
 
   useEffect(() => {
     const revealHeader = () => setVideoEnded(true);
     window.addEventListener("hero-video-ended", revealHeader);
     return () => window.removeEventListener("hero-video-ended", revealHeader);
   }, []);
+
+  // Considera "fora da hero" quando parte dela já passou pela tela. Depois de
+  // aparecer, o header continua visível (mesmo voltando ao topo).
+  // Também confere ao carregar (ex.: abrir a home direto em /#contact).
+  useEffect(() => {
+    if (!isHome) return;
+    const checkScroll = () => {
+      if (window.scrollY > window.innerHeight * PARTE_DA_HERO_ROLADA) {
+        setPastHero(true);
+      }
+    };
+    checkScroll();
+    window.addEventListener("scroll", checkScroll, { passive: true });
+    window.addEventListener("resize", checkScroll);
+    return () => {
+      window.removeEventListener("scroll", checkScroll);
+      window.removeEventListener("resize", checkScroll);
+    };
+  }, [isHome]);
 
   // Fecha o menu com a tecla Esc ou quando a tela passa a ser larga (≥1024px).
   useEffect(() => {
