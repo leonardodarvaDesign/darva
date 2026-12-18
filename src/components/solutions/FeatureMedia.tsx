@@ -85,7 +85,7 @@ export default function FeatureMedia({
                 />
                 <div
                   aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 rounded-2xl border-4 border-[#202020] sm:rounded-3xl"
+                  className="pointer-events-none absolute inset-0 rounded-2xl border border-[#a7a7a7] sm:rounded-2xl"
                 />
               </div>
             ) : (

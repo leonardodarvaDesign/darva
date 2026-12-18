@@ -53,7 +53,7 @@ const capabilities: Capability[] = [
     },
   },
   {
-    title: "Team Member Profile",
+    title: "Profile",
     icon: UserRound,
     media: {
       type: "image",
@@ -288,7 +288,7 @@ export default function SolutionsOverview() {
                 )}
               <div
                 aria-hidden="true"
-                className="pointer-events-none absolute inset-0 z-10 rounded-2xl border-4 border-[#202020] sm:rounded-3xl"
+                className="pointer-events-none absolute inset-0 z-10 rounded-2xl border border-[#a7a7a7] sm:rounded-3xl"
               />
             </div>
           )}
