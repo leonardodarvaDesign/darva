@@ -7,6 +7,8 @@ import {
   CalendarClock,
   ChevronLeft,
   ChevronRight,
+  Pause,
+  Play,
   GraduationCap,
   ImageIcon,
   ReceiptText,
@@ -158,13 +160,15 @@ const LARGURA_CARD_CELULAR = 0.82; // largura do card no celular (0.82 = 82% da 
 const ALTURA_CARDS = 460; // altura do card em destaque no desktop (px)
 const ALTURA_CARD_FECHADO = 370; // altura dos outros cards no desktop (px)
 const OPACIDADE_OUTROS = 0.45; // quão visíveis ficam os cards dos lados (1 = totalmente)
-const TEMPO_TELA_INTEIRA = 1.5; // segundos mostrando a tela inteira antes de trocar de card
+const TEMPO_NO_FIM = 1.2; // segundos parada embaixo da tela antes de trocar de card
 const DURACAO_EXPANSAO = 0.55; // tempo do carrossel andando um card (segundos)
 const AUMENTO_DA_TELA = 1; // 1 = tela inteira no card (é como a tela termina)
 const AUMENTO_CELULAR = 0.28; // tamanho do celular no card (0.28 = celular inteiro na altura do card)
-const ZOOM_INICIAL = 2.2; // quanto a tela começa ampliada no detalhe (1 = sem zoom)
-const PAUSA_NO_DETALHE = 0.8; // segundos parada no detalhe antes de abrir
-const DURACAO_ZOOM = 3.5; // segundos abrindo do detalhe até a tela inteira
+const ZOOM_INICIAL = 3; // zoom do começo, bem perto do topo da tela (1 = sem zoom)
+const ZOOM_LEITURA = 2; // zoom da "câmera" descendo (2 = mostra metade da tela)
+const PAUSA_NO_DETALHE = 0.6; // segundos parada no zoom do começo
+const DURACAO_ZOOM = 1.8; // segundos recuando do zoom do começo até metade da tela
+const DURACAO_PASSEIO = 5; // segundos da câmera descendo do topo até embaixo
 const DURACAO_ENTRADA = 0.6; // tempo dos elementos aparecendo ao rolar a página
 
 // ============================================================================
@@ -271,7 +275,7 @@ function resolverImagem(imagem: string, arquivos: string[]) {
   return arquivo ? `/why-darva/${arquivo}` : null;
 }
 
-// A tela "parada", ampliada, passeando devagar entre dois pontos.
+// A tela do card, com a animação de câmera (zoom e descida).
 function TelaComZoom({
   src,
   alt,
@@ -289,11 +293,21 @@ function TelaComZoom({
   const tela = celular ? TELA_CELULAR : TELA_COMPUTADOR;
   // Posição da imagem na moldura (centralizada quando é menor, como o celular).
   const posicao = deslocamento([50, 50], tela);
-  // Ponto onde o zoom começa (ex.: os KPIs). No celular, o aparelho fica no
-  // meio do card, então só a altura do ponto conta.
-  const [px, py] = zoom.de;
-  const origem = celular ? `50% ${py}%` : `${px}% ${py}%`;
+  // A "câmera": cada etapa diz quanto a tela está ampliada e qual parte
+  // aparece. Começa bem perto, no topo; recua até mostrar metade da tela;
+  // depois desce até a parte de baixo.
+  // No celular o aparelho fica no meio do card; no computador, a altura
+  // horizontal do ponto "de" de cada card decide onde a câmera fica.
+  const meioX = celular ? 0.5 : zoom.de[0] / 100;
+  const posicaoX = (aumento: number) => {
+    const visivel = 1 / aumento; // parte da largura que aparece
+    const inicio = Math.min(Math.max(meioX - visivel / 2, 0), 1 - visivel);
+    return `${(-inicio * aumento * 100).toFixed(2)}%`;
+  };
+  const fimY = `${(-(ZOOM_LEITURA - 1) * 100).toFixed(2)}%`;
+  const comeco = { scale: ZOOM_INICIAL, x: posicaoX(ZOOM_INICIAL), y: "0%" };
   const animando = ativo && !reduceMotion;
+  const duracao = DURACAO_ZOOM + DURACAO_PASSEIO;
 
   return (
     <span
@@ -302,18 +316,34 @@ function TelaComZoom({
       }`}
     >
       {src ? (
-        // Começa ampliada num detalhe da tela e vai abrindo até mostrar a
-        // tela inteira, onde fica parada.
+        // 1. Zoom bem perto, no topo da tela.
+        // 2. Recua até mostrar metade da tela.
+        // 3. Desce como uma câmera, de cima até embaixo.
         <motion.span
           className="absolute inset-0 block"
-          style={{ transformOrigin: origem }}
-          initial={{ scale: reduceMotion ? 1 : ZOOM_INICIAL }}
-          animate={{ scale: animando || reduceMotion ? 1 : ZOOM_INICIAL }}
+          style={{ transformOrigin: "0 0" }}
+          initial={reduceMotion ? { scale: 1, x: "0%", y: "0%" } : comeco}
+          animate={
+            reduceMotion
+              ? { scale: 1, x: "0%", y: "0%" }
+              : animando
+                ? {
+                    scale: [ZOOM_INICIAL, ZOOM_LEITURA, ZOOM_LEITURA],
+                    x: [
+                      posicaoX(ZOOM_INICIAL),
+                      posicaoX(ZOOM_LEITURA),
+                      posicaoX(ZOOM_LEITURA),
+                    ],
+                    y: ["0%", "0%", fimY],
+                  }
+                : comeco
+          }
           transition={
             animando
               ? {
-                  duration: DURACAO_ZOOM,
-                  ease: [0.45, 0, 0.2, 1],
+                  duration: duracao,
+                  times: [0, DURACAO_ZOOM / duracao, 1],
+                  ease: ["easeInOut", "easeInOut"],
                   delay: PAUSA_NO_DETALHE,
                 }
               : { duration: reduceMotion ? 0 : 0.6 }
@@ -369,6 +399,8 @@ export default function WhyDarva({
   // fica um pouco à mostra, passa para o próximo card. Para enquanto o mouse
   // está sobre o carrossel.
   const [pausado, setPausado] = useState(false);
+  // Botão play/pause: quando pausado pelo usuário, o carrossel não anda sozinho.
+  const [tocando, setTocando] = useState(true);
 
   // Tamanho da tela: no desktop o card do centro é mais largo; no celular
   // todos têm a mesma largura.
@@ -430,12 +462,12 @@ export default function WhyDarva({
   };
 
   useEffect(() => {
-    if (!inView || pausado || reduceMotion) return;
+    if (!inView || pausado || !tocando || reduceMotion) return;
     const espera =
-      (PAUSA_NO_DETALHE + DURACAO_ZOOM + TEMPO_TELA_INTEIRA) * 1000;
+      (PAUSA_NO_DETALHE + DURACAO_ZOOM + DURACAO_PASSEIO + TEMPO_NO_FIM) * 1000;
     const timer = window.setTimeout(() => andar(1), espera);
     return () => window.clearTimeout(timer);
-  }, [posicao, inView, pausado, reduceMotion]);
+  }, [posicao, inView, pausado, tocando, reduceMotion]);
 
   const show = inView || !!reduceMotion;
   const enter = (delay: number) => ({
@@ -600,7 +632,9 @@ export default function WhyDarva({
               </ul>
 
               {/* Setas do carrossel */}
-              <div className="-mt-8 flex justify-center gap-3">
+              {/* "relative z-10": as setas ficam por cima da área do carrossel
+                  (antes a sobra embaixo dos cards cobria metade dos botões). */}
+              <div className="relative z-10 -mt-8 flex justify-center gap-3">
                 <button
                   type="button"
                   aria-label="Previous"
@@ -608,6 +642,23 @@ export default function WhyDarva({
                   className="grid size-11 cursor-pointer place-items-center rounded-full border border-primary/60 text-primary transition-colors hover:bg-primary hover:text-[#0B1D1F]"
                 >
                   <ChevronLeft size={20} aria-hidden="true" />
+                </button>
+                <button
+                  type="button"
+                  aria-label={tocando ? "Pause" : "Play"}
+                  aria-pressed={!tocando}
+                  onClick={() => setTocando((t) => !t)}
+                  className="grid size-11 cursor-pointer place-items-center rounded-full border border-primary/60 text-primary transition-colors hover:bg-primary hover:text-[#0B1D1F]"
+                >
+                  {tocando ? (
+                    <Pause size={18} aria-hidden="true" />
+                  ) : (
+                    <Play
+                      size={18}
+                      aria-hidden="true"
+                      className="translate-x-px"
+                    />
+                  )}
                 </button>
                 <button
                   type="button"
