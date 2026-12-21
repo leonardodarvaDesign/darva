@@ -149,18 +149,14 @@ const LARGURA_CARD_CELULAR = 0.82; // largura do card no celular (0.82 = 82% da 
 const ALTURA_CARDS = 460; // altura do card em destaque no desktop (px)
 const ALTURA_CARD_FECHADO = 370; // altura dos outros cards no desktop (px)
 const OPACIDADE_OUTROS = 0.45; // quão visíveis ficam os cards dos lados (1 = totalmente)
-const TEMPO_NO_FIM = 1.2; // segundos parada embaixo da tela antes de trocar de card
+const TEMPO_NO_FIM = 0; // segundos extras com a tela inteira antes de trocar de card
 const DURACAO_EXPANSAO = 0.55; // tempo do carrossel andando um card (segundos)
 const AUMENTO_DA_TELA = 1; // 1 = tela inteira no card (é como a tela termina)
 const AUMENTO_CELULAR = 0.28; // tamanho do celular no card (0.28 = celular inteiro na altura do card)
-const ZOOM_INICIAL = 3; // zoom do começo, bem perto do topo da tela (1 = sem zoom)
-const ZOOM_LEITURA = 2; // zoom da "câmera" descendo (2 = mostra metade da tela)
-const PAUSA_NO_DETALHE = 0.6; // segundos parada no zoom do começo
-const DURACAO_ZOOM = 5.4; // segundos recuando do zoom do começo até metade da tela
-const DURACAO_LADO = 7.5; // segundos da câmera indo de um lado ao outro
-const DURACAO_DESCIDA = 1.8; // segundos da câmera descendo um pouco (no meio do caminho)
-const DURACAO_ATE_O_FIM = 5.5; // segundos da câmera descendo até o fim da tela
-const DESCIDA_NO_MEIO = 0.4; // quanto a câmera desce no meio (0 = nada, 1 = até o fim)
+const PAUSA_INICIAL = 0.4; // segundos com a tela inteira antes de começar a aproximar
+const ZOOM_FINAL = 1.15; // quanto a tela aproxima no fim (1 = sem zoom, 1.15 = 15% mais perto)
+const MOVIMENTO_LADOS = 0.6; // balanço para os lados (0 = nenhum, 1 = o máximo que o zoom permite)
+const DURACAO_ANIMACAO = 10; // segundos de uma volta completa (aproxima e volta para a tela inteira)
 const DURACAO_ENTRADA = 0.6; // tempo dos elementos aparecendo ao rolar a página
 
 // ============================================================================
@@ -283,37 +279,24 @@ function TelaComZoom({
   const tela = celular ? TELA_CELULAR : TELA_COMPUTADOR;
   // Posição da imagem na moldura (centralizada quando é menor, como o celular).
   const posicao = deslocamento([50, 50], tela);
-  // A "câmera": cada parada diz o zoom e qual parte da tela aparece.
-  // "lado": 0 = encostada na esquerda, 1 = encostada na direita.
-  // "altura": 0 = no topo, 1 = embaixo.
-  // No celular o aparelho é estreito, então a câmera fica no meio dele e só
-  // desce.
-  const posX = (aumento: number, lado: number) => {
-    const sobra = 1 - 1 / aumento; // quanto a câmera pode andar
-    const u = celular ? sobra / 2 : lado * sobra;
-    return `${(-u * aumento * 100).toFixed(2)}%`;
-  };
-  const posY = (aumento: number, altura: number) =>
-    `${(-altura * (1 - 1 / aumento) * aumento * 100).toFixed(2)}%`;
-
-  // Caminho: [zoom, lado, altura, segundos até chegar nesta parada]
-  const Z = ZOOM_LEITURA;
-  const paradas: [number, number, number, number][] = [
-    [ZOOM_INICIAL, 0, 0, 0], // começa bem perto, canto de cima à esquerda
-    [Z, 0, 0, DURACAO_ZOOM], // recua até mostrar metade da tela
-    [Z, 1, 0, DURACAO_LADO], // vai para a direita
-    [Z, 1, DESCIDA_NO_MEIO, DURACAO_DESCIDA], // desce um pouco
-    [Z, 0, DESCIDA_NO_MEIO, DURACAO_LADO], // volta para a esquerda
-    [Z, 0, 1, DURACAO_ATE_O_FIM], // desce até o fim da tela
+  // Animação sutil: a tela começa inteira, sem zoom, e vai aproximando bem
+  // devagar enquanto balança de leve para os lados.
+  // O movimento lateral nunca passa do que o zoom permite, para não
+  // aparecer borda vazia.
+  const lado = (aumento: number, fracao: number) =>
+    `${(fracao * ((aumento - 1) / 2) * 100).toFixed(2)}%`;
+  // Em loop: o último quadro é igual ao primeiro (tela inteira, no centro).
+  const d = ZOOM_FINAL - 1;
+  const zooms = [1, 1 + d * 0.5, ZOOM_FINAL, 1 + d * 0.5, 1];
+  const balanco = [
+    0,
+    -MOVIMENTO_LADOS,
+    MOVIMENTO_LADOS,
+    -MOVIMENTO_LADOS / 2,
+    0,
   ];
-  const duracao = paradas.reduce((t, p) => t + p[3], 0);
-  let acumulado = 0;
-  const tempos = paradas.map((p) => (acumulado += p[3]) / duracao);
-  const comeco = {
-    scale: ZOOM_INICIAL,
-    x: posX(ZOOM_INICIAL, 0),
-    y: "0%",
-  };
+  const sobe = [0, 0.3, -0.4, 0.2, 0];
+  const comeco = { scale: 1, x: "0%", y: "0%" };
   const animando = ativo && !reduceMotion;
 
   return (
@@ -325,26 +308,25 @@ function TelaComZoom({
       {src ? (
         <motion.span
           className="absolute inset-0 block"
-          style={{ transformOrigin: "0 0" }}
-          initial={reduceMotion ? { scale: 1, x: "0%", y: "0%" } : comeco}
+          style={{ transformOrigin: "50% 50%" }}
+          initial={comeco}
           animate={
-            reduceMotion
-              ? { scale: 1, x: "0%", y: "0%" }
-              : animando
-                ? {
-                    scale: paradas.map((p) => p[0]),
-                    x: paradas.map((p) => posX(p[0], p[1])),
-                    y: paradas.map((p) => posY(p[0], p[2])),
-                  }
-                : comeco
+            animando
+              ? {
+                  scale: zooms,
+                  x: zooms.map((z, i) => lado(z, balanco[i])),
+                  y: zooms.map((z, i) => lado(z, sobe[i])),
+                }
+              : comeco
           }
           transition={
             animando
               ? {
-                  duration: duracao,
-                  times: tempos,
+                  duration: DURACAO_ANIMACAO,
                   ease: "easeInOut",
-                  delay: PAUSA_NO_DETALHE,
+                  delay: PAUSA_INICIAL,
+                  repeat: Infinity, // recomeça sozinha (se o carrossel estiver pausado)
+                  repeatDelay: PAUSA_INICIAL,
                 }
               : { duration: reduceMotion ? 0 : 0.6 }
           }
@@ -463,14 +445,7 @@ export default function WhyDarva({
 
   useEffect(() => {
     if (!inView || pausado || !tocando || reduceMotion) return;
-    const espera =
-      (PAUSA_NO_DETALHE +
-        DURACAO_ZOOM +
-        DURACAO_LADO * 2 +
-        DURACAO_DESCIDA +
-        DURACAO_ATE_O_FIM +
-        TEMPO_NO_FIM) *
-      1000;
+    const espera = (PAUSA_INICIAL + DURACAO_ANIMACAO + TEMPO_NO_FIM) * 1000;
     const timer = window.setTimeout(() => andar(1), espera);
     return () => window.clearTimeout(timer);
   }, [posicao, inView, pausado, tocando, reduceMotion]);

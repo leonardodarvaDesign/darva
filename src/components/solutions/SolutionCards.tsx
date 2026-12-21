@@ -400,24 +400,20 @@ function ConteudoDoModal({
                     aria-pressed={ativo}
                     onClick={() => escolher(index)}
                     className={[
-                      "flex min-h-[52px] cursor-pointer items-center gap-2.5 rounded-xl px-4 py-2 text-left leading-tight transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1D1F]",
+                      "flex cursor-pointer items-center gap-2 rounded-lg p-2 text-left leading-tight transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1D1F]",
                       ativo
                         ? "bg-white text-[#0B1D1F] shadow-[0_6px_16px_rgba(11,29,31,0.18)]"
                         : "bg-white/45 text-[#0B1D1F]/65 hover:bg-white/70 hover:text-[#0B1D1F]",
                     ].join(" ")}
                   >
                     <Icone
-                      size={ativo ? 20 : 18}
+                      size={16}
                       strokeWidth={1.8}
                       aria-hidden="true"
                       className="shrink-0"
                     />
                     <span
-                      className={
-                        ativo
-                          ? "text-base font-semibold sm:text-lg"
-                          : "text-base sm:text-lg"
-                      }
+                      className={ativo ? "text-sm font-semibold" : "text-sm"}
                     >
                       {botao.label}
                     </span>
