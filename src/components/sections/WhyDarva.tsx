@@ -156,10 +156,10 @@ const AUMENTO_CELULAR = 0.28; // tamanho do celular no card (0.28 = celular inte
 const ZOOM_INICIAL = 3; // zoom do começo, bem perto do topo da tela (1 = sem zoom)
 const ZOOM_LEITURA = 2; // zoom da "câmera" descendo (2 = mostra metade da tela)
 const PAUSA_NO_DETALHE = 0.6; // segundos parada no zoom do começo
-const DURACAO_ZOOM = 2.4; // segundos recuando do zoom do começo até metade da tela
-const DURACAO_LADO = 3.5; // segundos da câmera indo de um lado ao outro
+const DURACAO_ZOOM = 5.4; // segundos recuando do zoom do começo até metade da tela
+const DURACAO_LADO = 7.5; // segundos da câmera indo de um lado ao outro
 const DURACAO_DESCIDA = 1.8; // segundos da câmera descendo um pouco (no meio do caminho)
-const DURACAO_ATE_O_FIM = 3.5; // segundos da câmera descendo até o fim da tela
+const DURACAO_ATE_O_FIM = 5.5; // segundos da câmera descendo até o fim da tela
 const DESCIDA_NO_MEIO = 0.4; // quanto a câmera desce no meio (0 = nada, 1 = até o fim)
 const DURACAO_ENTRADA = 0.6; // tempo dos elementos aparecendo ao rolar a página
 

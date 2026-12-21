@@ -35,11 +35,11 @@ const SEGMENTS: { text: string; highlight?: boolean }[] = [
 
 // Números do bloco "Our Impact". Mude o texto entre aspas de `value` e `label`.
 const KPIS: { icon: LucideIcon; value: string; label: string }[] = [
-  { icon: User, value: "12.345+", label: "Workforce Managed" },
-  { icon: Truck, value: "12.345+", label: "Vehicles Managed" },
-  { icon: FileCheck, value: "12.345+", label: "Compliance Check" },
-  { icon: ReceiptPoundSterling, value: "12.345+", label: "Invoices Processed" },
-  { icon: FolderOpen, value: "12.345+", label: "Documents Managed" },
+  { icon: User, value: "88.678+", label: "Workforce Managed" },
+  { icon: Truck, value: "65.696+", label: "Vehicles Managed" },
+  { icon: FileCheck, value: "189.648+", label: "Compliance Check" },
+  { icon: ReceiptPoundSterling, value: "155.324+", label: "Invoices Processed" },
+  { icon: FolderOpen, value: "232.456+", label: "Documents Managed" },
 ];
 
 // ============================================================================
