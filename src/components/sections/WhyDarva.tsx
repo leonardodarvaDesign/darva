@@ -57,7 +57,6 @@ const CARDS = [
     descricao:
       "Less manual admin, fewer spreadsheets and leaner back-office teams as your business grows.",
     imagem: "/web/dashboard.png",
-    zoom: { de: [42, 34], para: [70, 65] },
   },
   {
     icone: "onboarding",
@@ -65,7 +64,6 @@ const CARDS = [
     descricao:
       "Recruit, check and onboard contractors digitally, from application to first day.",
     imagem: "/web/Recruitment.png",
-    zoom: { de: [22, 18], para: [72, 55] },
   },
   {
     icone: "operations",
@@ -73,7 +71,6 @@ const CARDS = [
     descricao:
       "Plan rotas, manage availability and keep every route covered in real time.",
     imagem: "/web/Schedule.png",
-    zoom: { de: [18, 40], para: [72, 35] },
   },
   {
     icone: "compliance",
@@ -81,7 +78,6 @@ const CARDS = [
     descricao:
       "Track documents, licences and right-to-work checks with automatic expiry alerts.",
     imagem: "/web/Compliance.png",
-    zoom: { de: [15, 25], para: [70, 28] },
   },
   {
     icone: "finance",
@@ -89,7 +85,6 @@ const CARDS = [
     descricao:
       "Manage invoices, deductions and disputes, and keep every pay run under control.",
     imagem: "/web/Finance.png",
-    zoom: { de: [18, 40], para: [62, 80] },
   },
   {
     icone: "payments",
@@ -97,7 +92,6 @@ const CARDS = [
     descricao:
       "Pay contractors on time, with clear statements, wallets and a full payment history.",
     imagem: "/web/Payment.png",
-    zoom: { de: [20, 28], para: [72, 28] },
   },
   {
     icone: "training",
@@ -105,7 +99,6 @@ const CARDS = [
     descricao:
       "Assign courses and assessments and follow every contractor's progress in one place.",
     imagem: "/web/Training.png",
-    zoom: { de: [25, 45], para: [75, 45] },
   },
   {
     icone: "fleet",
@@ -113,7 +106,6 @@ const CARDS = [
     descricao:
       "Manage vehicles, inspections, damage reports and maintenance across your whole fleet.",
     imagem: "/web/Fleet.png",
-    zoom: { de: [30, 30], para: [55, 75] },
   },
   // --- Cards do app (telas do celular, da seção do App) ---
   // "celular: true" mostra a tela do app inteira na largura e passeia de
@@ -125,7 +117,6 @@ const CARDS = [
       "Schedules, tasks and important updates go straight to every team member's phone.",
     imagem: "/mobile/png/Home.png",
     celular: true,
-    zoom: { de: [50, 8], para: [50, 92] },
   },
   {
     icone: "appInvoice",
@@ -134,7 +125,6 @@ const CARDS = [
       "Contractors check their weekly invoices and payments in the app, and raise disputes in a tap.",
     imagem: "/mobile/png/Invoice.png",
     celular: true,
-    zoom: { de: [50, 8], para: [50, 92] },
   },
   {
     icone: "appInspection",
@@ -143,7 +133,6 @@ const CARDS = [
       "Drivers complete vehicle inspections from their phone, with checklists and photos.",
     imagem: "/mobile/png/Inspection.png",
     celular: true,
-    zoom: { de: [50, 8], para: [50, 92] },
   },
 ] as const;
 
@@ -167,8 +156,11 @@ const AUMENTO_CELULAR = 0.28; // tamanho do celular no card (0.28 = celular inte
 const ZOOM_INICIAL = 3; // zoom do começo, bem perto do topo da tela (1 = sem zoom)
 const ZOOM_LEITURA = 2; // zoom da "câmera" descendo (2 = mostra metade da tela)
 const PAUSA_NO_DETALHE = 0.6; // segundos parada no zoom do começo
-const DURACAO_ZOOM = 1.8; // segundos recuando do zoom do começo até metade da tela
-const DURACAO_PASSEIO = 5; // segundos da câmera descendo do topo até embaixo
+const DURACAO_ZOOM = 2.4; // segundos recuando do zoom do começo até metade da tela
+const DURACAO_LADO = 3.5; // segundos da câmera indo de um lado ao outro
+const DURACAO_DESCIDA = 1.8; // segundos da câmera descendo um pouco (no meio do caminho)
+const DURACAO_ATE_O_FIM = 3.5; // segundos da câmera descendo até o fim da tela
+const DESCIDA_NO_MEIO = 0.4; // quanto a câmera desce no meio (0 = nada, 1 = até o fim)
 const DURACAO_ENTRADA = 0.6; // tempo dos elementos aparecendo ao rolar a página
 
 // ============================================================================
@@ -279,13 +271,11 @@ function resolverImagem(imagem: string, arquivos: string[]) {
 function TelaComZoom({
   src,
   alt,
-  zoom,
   ativo,
   celular = false,
 }: {
   src: string | null;
   alt: string;
-  zoom: { de: readonly [number, number]; para?: readonly [number, number] };
   ativo: boolean;
   celular?: boolean;
 }) {
@@ -293,21 +283,38 @@ function TelaComZoom({
   const tela = celular ? TELA_CELULAR : TELA_COMPUTADOR;
   // Posição da imagem na moldura (centralizada quando é menor, como o celular).
   const posicao = deslocamento([50, 50], tela);
-  // A "câmera": cada etapa diz quanto a tela está ampliada e qual parte
-  // aparece. Começa bem perto, no topo; recua até mostrar metade da tela;
-  // depois desce até a parte de baixo.
-  // No celular o aparelho fica no meio do card; no computador, a altura
-  // horizontal do ponto "de" de cada card decide onde a câmera fica.
-  const meioX = celular ? 0.5 : zoom.de[0] / 100;
-  const posicaoX = (aumento: number) => {
-    const visivel = 1 / aumento; // parte da largura que aparece
-    const inicio = Math.min(Math.max(meioX - visivel / 2, 0), 1 - visivel);
-    return `${(-inicio * aumento * 100).toFixed(2)}%`;
+  // A "câmera": cada parada diz o zoom e qual parte da tela aparece.
+  // "lado": 0 = encostada na esquerda, 1 = encostada na direita.
+  // "altura": 0 = no topo, 1 = embaixo.
+  // No celular o aparelho é estreito, então a câmera fica no meio dele e só
+  // desce.
+  const posX = (aumento: number, lado: number) => {
+    const sobra = 1 - 1 / aumento; // quanto a câmera pode andar
+    const u = celular ? sobra / 2 : lado * sobra;
+    return `${(-u * aumento * 100).toFixed(2)}%`;
   };
-  const fimY = `${(-(ZOOM_LEITURA - 1) * 100).toFixed(2)}%`;
-  const comeco = { scale: ZOOM_INICIAL, x: posicaoX(ZOOM_INICIAL), y: "0%" };
+  const posY = (aumento: number, altura: number) =>
+    `${(-altura * (1 - 1 / aumento) * aumento * 100).toFixed(2)}%`;
+
+  // Caminho: [zoom, lado, altura, segundos até chegar nesta parada]
+  const Z = ZOOM_LEITURA;
+  const paradas: [number, number, number, number][] = [
+    [ZOOM_INICIAL, 0, 0, 0], // começa bem perto, canto de cima à esquerda
+    [Z, 0, 0, DURACAO_ZOOM], // recua até mostrar metade da tela
+    [Z, 1, 0, DURACAO_LADO], // vai para a direita
+    [Z, 1, DESCIDA_NO_MEIO, DURACAO_DESCIDA], // desce um pouco
+    [Z, 0, DESCIDA_NO_MEIO, DURACAO_LADO], // volta para a esquerda
+    [Z, 0, 1, DURACAO_ATE_O_FIM], // desce até o fim da tela
+  ];
+  const duracao = paradas.reduce((t, p) => t + p[3], 0);
+  let acumulado = 0;
+  const tempos = paradas.map((p) => (acumulado += p[3]) / duracao);
+  const comeco = {
+    scale: ZOOM_INICIAL,
+    x: posX(ZOOM_INICIAL, 0),
+    y: "0%",
+  };
   const animando = ativo && !reduceMotion;
-  const duracao = DURACAO_ZOOM + DURACAO_PASSEIO;
 
   return (
     <span
@@ -316,9 +323,6 @@ function TelaComZoom({
       }`}
     >
       {src ? (
-        // 1. Zoom bem perto, no topo da tela.
-        // 2. Recua até mostrar metade da tela.
-        // 3. Desce como uma câmera, de cima até embaixo.
         <motion.span
           className="absolute inset-0 block"
           style={{ transformOrigin: "0 0" }}
@@ -328,13 +332,9 @@ function TelaComZoom({
               ? { scale: 1, x: "0%", y: "0%" }
               : animando
                 ? {
-                    scale: [ZOOM_INICIAL, ZOOM_LEITURA, ZOOM_LEITURA],
-                    x: [
-                      posicaoX(ZOOM_INICIAL),
-                      posicaoX(ZOOM_LEITURA),
-                      posicaoX(ZOOM_LEITURA),
-                    ],
-                    y: ["0%", "0%", fimY],
+                    scale: paradas.map((p) => p[0]),
+                    x: paradas.map((p) => posX(p[0], p[1])),
+                    y: paradas.map((p) => posY(p[0], p[2])),
                   }
                 : comeco
           }
@@ -342,8 +342,8 @@ function TelaComZoom({
             animando
               ? {
                   duration: duracao,
-                  times: [0, DURACAO_ZOOM / duracao, 1],
-                  ease: ["easeInOut", "easeInOut"],
+                  times: tempos,
+                  ease: "easeInOut",
                   delay: PAUSA_NO_DETALHE,
                 }
               : { duration: reduceMotion ? 0 : 0.6 }
@@ -464,7 +464,13 @@ export default function WhyDarva({
   useEffect(() => {
     if (!inView || pausado || !tocando || reduceMotion) return;
     const espera =
-      (PAUSA_NO_DETALHE + DURACAO_ZOOM + DURACAO_PASSEIO + TEMPO_NO_FIM) * 1000;
+      (PAUSA_NO_DETALHE +
+        DURACAO_ZOOM +
+        DURACAO_LADO * 2 +
+        DURACAO_DESCIDA +
+        DURACAO_ATE_O_FIM +
+        TEMPO_NO_FIM) *
+      1000;
     const timer = window.setTimeout(() => andar(1), espera);
     return () => window.clearTimeout(timer);
   }, [posicao, inView, pausado, tocando, reduceMotion]);
@@ -595,7 +601,6 @@ export default function WhyDarva({
                           <TelaComZoom
                             src={resolverImagem(card.imagem, arquivosImagens)}
                             alt={`DARVA ${card.titulo} screen`}
-                            zoom={card.zoom}
                             ativo={isActive && inView}
                             celular={"celular" in card}
                           />
