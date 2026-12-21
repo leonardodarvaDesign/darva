@@ -19,14 +19,17 @@ export const metadata: Metadata = {
 // ============================================================================
 
 // Ilustração de cada card: salve em public/solutions com o nome
-// "<Nome>-Ilustra.svg" (ex.: Fleet-Ilustra.svg). Enquanto o arquivo não
-// existir, o card mostra um espaço reservado.
+// "<Nome>-Ilustra" em .svg, .png ou .webp (ex.: Fleet-Ilustra.svg). Enquanto
+// o arquivo não existir, o card mostra um espaço reservado.
 function ilustra(nome: string) {
-  const arquivo = `${nome}-Ilustra.svg`;
-  const existe = existsSync(
-    path.join(process.cwd(), "public", "solutions", arquivo),
-  );
-  return existe ? `/solutions/${arquivo}` : undefined;
+  for (const extensao of ["svg", "png", "webp"]) {
+    const arquivo = `${nome}-Ilustra.${extensao}`;
+    const existe = existsSync(
+      path.join(process.cwd(), "public", "solutions", arquivo),
+    );
+    if (existe) return `/solutions/${arquivo}`;
+  }
+  return undefined;
 }
 
 const FEATURES: SolutionFeature[] = [

@@ -25,7 +25,7 @@ const CORES_DOS_CARDS: Cor[] = [
   "escuro", "branco", "azul",
   "branco", "azul", "escuro",
   "azul", "escuro", "branco",
-  "escuro", "branco", "azul",
+  "branco", "azul", "escuro",
 ];
 
 // ============================================================================
