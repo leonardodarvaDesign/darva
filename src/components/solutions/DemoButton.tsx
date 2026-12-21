@@ -5,13 +5,20 @@ import Button from "@/src/components/ui/Button";
 import { useState } from "react";
 
 // Botão "Book a Free Demo" igual ao da home: abre o formulário de demo.
-export default function DemoButton({ className = "" }: { className?: string }) {
+export default function DemoButton({
+  className = "",
+  variant = "primary",
+}: {
+  className?: string;
+  variant?: "primary" | "dark"; // "dark": botão escuro (para fundos azuis)
+}) {
   const [open, setOpen] = useState(false);
 
   return (
     <>
       <Button
         type="button"
+        variant={variant}
         onClick={() => setOpen(true)}
         className={`!min-w-[132px] !rounded-lg !px-6 !py-2.5 max-sm:!w-full ${className}`}
       >

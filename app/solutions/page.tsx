@@ -36,7 +36,21 @@ const FEATURES: SolutionFeature[] = [
   {
     eyebrow: "Recruitment",
     illustration: ilustra("Recruit"),
-    // Texto do modal "View More": cada grupo tem um título e uma lista.
+    // Botões do modal "View More" (painel azul). "icon": perfil, dbs,
+    // caminhao, contrato, carro, novo, livro, curso, avaliacao, documento,
+    // pasta, recibo, carteira, painel ou check.
+    buttons: [
+      { label: "Profile Creation", icon: "perfil" },
+      { label: "DBS", icon: "dbs" },
+      { label: "Ride Along", icon: "caminhao" },
+      { label: "SLA", icon: "contrato" },
+      { label: "Vehicle Collection", icon: "carro" },
+      { label: "Flex Creation", icon: "novo" },
+      { label: "Amazon Classroom Training", icon: "livro" },
+      { label: "Self Awareness", icon: "curso" },
+      { label: "Driver Assessment", icon: "avaliacao" },
+    ],
+    // Texto antigo do modal (não aparece mais quando há "buttons").
     details: [
       {
         title: "Candidate pipeline and status tracking",
@@ -93,6 +107,14 @@ const FEATURES: SolutionFeature[] = [
       "Documents organised by type, with expiry dates and upload history",
       "Driver invoices with weekly earnings, payment status and action log",
       "Wallets to manage contractor charges, advances and deductions",
+    ],
+    // Botões do modal: "slide" mostra aquela imagem (0 = a primeira).
+    buttons: [
+      { label: "Workforce Overview", icon: "painel", slide: 0 },
+      { label: "Contractor Profile", icon: "perfil", slide: 1 },
+      { label: "Documents", icon: "pasta", slide: 2 },
+      { label: "Driver Invoices", icon: "recibo", slide: 3 },
+      { label: "Wallets", icon: "carteira", slide: 4 },
     ],
     image: "/web/workforce.png",
     imageAlt: "DARVA workforce management screen",

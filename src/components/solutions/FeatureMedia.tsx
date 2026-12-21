@@ -31,25 +31,37 @@ const DURACAO_TRANSICAO = 0.65; // segundos da animação de troca
 export default function FeatureMedia({
   slides,
   dark = false,
+  ativo,
+  aoTrocar,
 }: {
   slides: FeatureSlide[];
   dark?: boolean; // fundo escuro: bolinhas claras
+  // Opcional: quem usa o slider decide qual imagem aparece (ex.: os botões
+  // do modal da página Solutions) e é avisado a cada troca.
+  ativo?: number;
+  aoTrocar?: (index: number) => void;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const inView = useInView(ref, { amount: 0.4 });
   const reduceMotion = useReducedMotion();
-  const [active, setActive] = useState(0);
+  const [interno, setInterno] = useState(0);
+  const active = ativo ?? interno;
+  const setActive = (index: number) => {
+    setInterno(index);
+    aoTrocar?.(index);
+  };
   const multiple = slides.length > 1;
 
   // Só troca de imagem enquanto o bloco está visível na tela.
   useEffect(() => {
     if (!multiple || !inView) return;
-    const id = window.setInterval(
-      () => setActive((i) => (i + 1) % slides.length),
-      TEMPO_POR_IMAGEM * 1000,
-    );
-    return () => window.clearInterval(id);
-  }, [multiple, inView, slides.length]);
+    const proxima = (active + 1) % slides.length;
+    const id = window.setTimeout(() => {
+      setInterno(proxima);
+      aoTrocar?.(proxima);
+    }, TEMPO_POR_IMAGEM * 1000);
+    return () => window.clearTimeout(id);
+  }, [multiple, inView, slides.length, active, aoTrocar]);
 
   return (
     <div ref={ref} className="relative aspect-[744/430] w-full">

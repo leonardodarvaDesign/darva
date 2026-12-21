@@ -5,10 +5,29 @@ import Button from "@/src/components/ui/Button";
 import DemoButton from "@/src/components/solutions/DemoButton";
 import FeatureMedia from "@/src/components/solutions/FeatureMedia";
 import type { SolutionFeature } from "@/src/components/solutions/SolutionsPage";
-import { ImageIcon, X } from "lucide-react";
+import {
+  BookOpen,
+  Car,
+  CircleCheck,
+  FileBadge,
+  FilePen,
+  FilePlus,
+  FolderOpen,
+  GraduationCap,
+  IdCard,
+  ImageIcon,
+  LayoutDashboard,
+  ListChecks,
+  ReceiptText,
+  Truck,
+  UserRound,
+  Wallet,
+  X,
+  type LucideIcon,
+} from "lucide-react";
 import { motion, useInView, useReducedMotion } from "motion/react";
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 // ============================================================================
 //  AJUSTES
@@ -22,10 +41,18 @@ const INTERVALO_ENTRE_CARDS = 0.08; // segundos entre um card e o próximo
 // Use "escuro", "branco" ou "azul". Se houver mais cards que cores,
 // a lista recomeça do início.
 const CORES_DOS_CARDS: Cor[] = [
-  "escuro", "branco", "azul",
-  "branco", "azul", "escuro",
-  "azul", "escuro", "branco",
-  "branco", "azul", "escuro",
+  "escuro",
+  "branco",
+  "azul",
+  "branco",
+  "azul",
+  "escuro",
+  "azul",
+  "escuro",
+  "branco",
+  "branco",
+  "azul",
+  "escuro",
 ];
 
 // ============================================================================
@@ -34,7 +61,13 @@ type Cor = "escuro" | "branco" | "azul";
 
 const TEMAS: Record<
   Cor,
-  { card: string; eyebrow: string; text: string; button: "primary" | "dark"; glow?: boolean }
+  {
+    card: string;
+    eyebrow: string;
+    text: string;
+    button: "primary" | "dark";
+    glow?: boolean;
+  }
 > = {
   escuro: {
     card: "border border-white/60 bg-[#0B1D1F] text-white",
@@ -200,6 +233,25 @@ export default function SolutionCards({
 
 // --- Modal com os detalhes do item (abre ao clicar em "View More") -----------
 
+// Ícones que os botões do modal podem usar (nome -> ícone).
+const ICONES_DOS_BOTOES: Record<string, LucideIcon> = {
+  perfil: UserRound,
+  dbs: FileBadge,
+  caminhao: Truck,
+  contrato: FilePen,
+  carro: Car,
+  novo: FilePlus,
+  livro: BookOpen,
+  curso: GraduationCap,
+  avaliacao: ListChecks,
+  documento: IdCard,
+  pasta: FolderOpen,
+  recibo: ReceiptText,
+  carteira: Wallet,
+  painel: LayoutDashboard,
+  check: CircleCheck,
+};
+
 function FeatureDialog({
   feature,
   onClose,
@@ -221,87 +273,165 @@ function FeatureDialog({
     };
   }, [feature]);
 
-  const slides =
-    feature?.slides ??
-    (feature?.image
-      ? [{ src: feature.image, alt: feature.imageAlt ?? feature.title }]
-      : null);
-
-  // Grupos de detalhes; sem eles, usa a lista simples de bullets.
-  const details =
-    feature?.details ??
-    (feature?.bullets ? [{ title: "", items: feature.bullets }] : []);
-
   return (
     <dialog
       ref={dialogRef}
       onClose={onClose}
       onClick={(e) => e.target === dialogRef.current && onClose()}
       aria-labelledby="feature-dialog-title"
-      className="m-auto w-[calc(100%-24px)] max-w-[1126px] rounded-3xl bg-white p-0 text-[#202020] backdrop:bg-black/80"
+      className="m-auto w-[calc(100%-24px)] max-w-[1280px] overflow-hidden rounded-3xl bg-white p-0 text-[#0B1D1F] backdrop:bg-black/80"
     >
       {feature && (
-        <div className="relative max-h-[92vh] overflow-y-auto p-6 sm:p-10">
-          <button
-            type="button"
-            onClick={onClose}
-            aria-label="Close"
-            className="absolute right-3 top-3 grid size-11 cursor-pointer place-items-center rounded-full text-[#202020] hover:bg-black/5 sm:right-6 sm:top-6"
-          >
-            <X size={28} strokeWidth={1.75} />
-          </button>
+        // "key": cada item abre com os botões e o slider do começo.
+        <ConteudoDoModal
+          key={feature.eyebrow}
+          feature={feature}
+          onClose={onClose}
+        />
+      )}
+    </dialog>
+  );
+}
 
-          {/* Cabeçalho */}
-          <p className="text-sm font-semibold uppercase tracking-[0.06em] text-primary sm:text-base">
+function ConteudoDoModal({
+  feature,
+  onClose,
+}: {
+  feature: SolutionFeature;
+  onClose: () => void;
+}) {
+  const slides =
+    feature.slides ??
+    (feature.image
+      ? [{ src: feature.image, alt: feature.imageAlt ?? feature.title }]
+      : null);
+
+  // Botões do painel azul; sem "buttons", usa os itens da lista de detalhes.
+  const botoes = useMemo(
+    () =>
+      feature.buttons ??
+      (feature.details?.flatMap((g) => g.items) ?? feature.bullets ?? []).map(
+        (label): { label: string; icon?: string; slide?: number } => ({
+          label,
+        }),
+      ),
+    [feature],
+  );
+
+  const [selecionado, setSelecionado] = useState(0);
+  const [slide, setSlide] = useState(botoes[0]?.slide ?? 0);
+
+  // Botão clicado: fica em destaque e, se tiver imagem, o slider vai até ela.
+  const escolher = (index: number) => {
+    setSelecionado(index);
+    const alvo = botoes[index].slide;
+    if (alvo !== undefined) setSlide(alvo);
+  };
+  // Slider trocou sozinho: destaca o botão daquela imagem (se houver).
+  const aoTrocarSlide = useCallback(
+    (index: number) => {
+      setSlide(index);
+      const botao = botoes.findIndex((b) => b.slide === index);
+      if (botao !== -1) setSelecionado(botao);
+    },
+    [botoes],
+  );
+
+  return (
+    <div className="relative">
+      {/* Fechar: fica sempre no canto de cima, mesmo rolando o modal. */}
+      <button
+        type="button"
+        onClick={onClose}
+        aria-label="Close"
+        className="absolute right-3 top-3 z-10 grid size-11 cursor-pointer place-items-center rounded-full bg-white/70 text-[#0B1D1F] hover:bg-white sm:right-6 sm:top-6 lg:bg-transparent lg:hover:bg-white/30"
+      >
+        <X size={30} strokeWidth={1.75} />
+      </button>
+      <div className="grid max-h-[92vh] overflow-y-auto lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+        {/* Esquerda: slider de telas */}
+        <div className="flex items-center bg-white p-6 sm:p-10">
+          {slides ? (
+            <div className={`w-full ${slides.length > 1 ? "mb-7" : ""}`}>
+              <FeatureMedia
+                slides={slides}
+                ativo={slide}
+                aoTrocar={aoTrocarSlide}
+              />
+            </div>
+          ) : feature.illustration ? (
+            <div className="relative mx-auto aspect-[310/280] w-full max-w-[420px]">
+              <Image
+                src={feature.illustration}
+                alt=""
+                fill
+                sizes="420px"
+                className="object-contain"
+              />
+            </div>
+          ) : null}
+        </div>
+
+        {/* Direita: texto e botões, no azul */}
+        <div className="relative flex flex-col bg-primary p-6 sm:p-10">
+          <p className="text-sm font-semibold uppercase tracking-[0.06em] sm:text-base">
             {feature.eyebrow}
           </p>
           <h2
             id="feature-dialog-title"
-            className="mt-1 pr-10 font-display text-2xl font-normal leading-[1.1] sm:text-3xl"
+            className="mt-1 pr-10 font-display text-3xl font-normal leading-[1.1] sm:text-[40px]"
           >
             {feature.title}
           </h2>
-          <p className="mt-2 leading-relaxed text-[#5c5c5c] sm:text-lg">
+          <p className="mt-3 leading-relaxed text-[#0B1D1F]/85 sm:text-lg">
             {feature.description}
           </p>
 
-          {/* Corpo: detalhes à esquerda, carrossel à direita */}
-          <div className="mt-8 grid gap-8 sm:mt-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,2fr)] lg:gap-10">
-            {slides && (
-              <div className={`lg:order-2 ${slides.length > 1 ? "mb-7" : ""}`}>
-                <FeatureMedia slides={slides} />
-              </div>
-            )}
-
-            <div className="flex flex-col lg:order-1">
-              {details.map((group, i) => (
-                <div key={group.title || i} className={i > 0 ? "mt-6" : ""}>
-                  {group.title && (
-                    <h3 className="text-lg font-semibold leading-snug text-[#202020]">
-                      {group.title}
-                    </h3>
-                  )}
-                  <ul className="mt-3 space-y-2 text-[#5c5c5c]">
-                    {group.items.map((item) => (
-                      <li key={item} className="flex gap-3">
-                        <span
-                          aria-hidden="true"
-                          className="mt-2.5 size-1.5 shrink-0 rounded-full bg-[#5c5c5c]"
-                        />
-                        {item}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              ))}
-
-              <div className="mt-8 lg:mt-auto lg:pt-8">
-                <DemoButton />
-              </div>
+          {botoes.length > 0 && (
+            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+              {botoes.map((botao, index) => {
+                const ativo = index === selecionado;
+                const Icone =
+                  ICONES_DOS_BOTOES[botao.icon ?? "check"] ?? CircleCheck;
+                return (
+                  <button
+                    key={botao.label}
+                    type="button"
+                    aria-pressed={ativo}
+                    onClick={() => escolher(index)}
+                    className={[
+                      "flex min-h-[52px] cursor-pointer items-center gap-2.5 rounded-xl px-4 py-2 text-left leading-tight transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1D1F]",
+                      ativo
+                        ? "bg-white text-[#0B1D1F] shadow-[0_6px_16px_rgba(11,29,31,0.18)]"
+                        : "bg-white/45 text-[#0B1D1F]/65 hover:bg-white/70 hover:text-[#0B1D1F]",
+                    ].join(" ")}
+                  >
+                    <Icone
+                      size={ativo ? 20 : 18}
+                      strokeWidth={1.8}
+                      aria-hidden="true"
+                      className="shrink-0"
+                    />
+                    <span
+                      className={
+                        ativo
+                          ? "text-base font-semibold sm:text-lg"
+                          : "text-base sm:text-lg"
+                      }
+                    >
+                      {botao.label}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
+          )}
+
+          <div className="mt-8 lg:mt-auto lg:pt-8">
+            <DemoButton variant="dark" />
           </div>
         </div>
-      )}
-    </dialog>
+      </div>
+    </div>
   );
 }

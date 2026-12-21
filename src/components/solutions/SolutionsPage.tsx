@@ -18,6 +18,10 @@ export type SolutionFeature = {
   bullets?: string[]; // lista opcional de destaques
   // Modal "View More" (página Solutions): grupos com um título e uma lista.
   details?: { title: string; items: string[] }[];
+  // Modal "View More": botões do painel azul. "icon" é um nome da lista
+  // ICONES_DOS_BOTOES (em SolutionCards.tsx); "slide" (0 = primeira imagem)
+  // faz o botão mostrar aquela imagem do slider.
+  buttons?: { label: string; icon?: string; slide?: number }[];
   image?: string; // caminho dentro de /public (ex.: "/web/Fleet.png")
   imageAlt?: string;
   // Ilustração do card (página Solutions). Ex.: "/solutions/Fleet-Ilustra.svg".
