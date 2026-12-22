@@ -10,6 +10,7 @@ import type {
 } from "@/src/components/solutions/SolutionsPage";
 import {
   BookOpen,
+  CalendarDays,
   Car,
   CircleCheck,
   FileBadge,
@@ -22,6 +23,7 @@ import {
   LayoutDashboard,
   ListChecks,
   ReceiptText,
+  Smartphone,
   Truck,
   UserRound,
   Wallet,
@@ -239,6 +241,7 @@ export default function SolutionCards({
 // Ícones que os botões do modal podem usar (nome -> ícone).
 const ICONES_DOS_BOTOES: Record<string, LucideIcon> = {
   perfil: UserRound,
+  calendario: CalendarDays,
   dbs: FileBadge,
   caminhao: Truck,
   contrato: FilePen,
@@ -252,6 +255,7 @@ const ICONES_DOS_BOTOES: Record<string, LucideIcon> = {
   recibo: ReceiptText,
   carteira: Wallet,
   painel: LayoutDashboard,
+  celular: Smartphone,
   check: CircleCheck,
 };
 

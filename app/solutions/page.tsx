@@ -189,36 +189,36 @@ const FEATURES: SolutionFeature[] = [
     image: "/web/workforce.png",
     imageAlt: "DARVA workforce management screen",
     // Imagens que se revezam neste bloco (na ordem).
-    // "plain": estas já vêm com moldura própria.
+    // "recorte": tira a moldura preta que vem desenhada nestas imagens.
     slides: [
       { src: "/web/workforce.png", alt: "DARVA workforce management screen" },
       {
         src: "/solutions/workforce-Perfil.png",
         alt: "DARVA contractor profile details",
-        kind: "plain",
         width: 1510,
         height: 881,
+        recorte: 15,
       },
       {
         src: "/solutions/Documents.png",
         alt: "DARVA contractor documents",
-        kind: "plain",
         width: 1504,
         height: 875,
+        recorte: 11,
       },
       {
         src: "/solutions/Driver Invoices.png",
         alt: "DARVA driver invoices",
-        kind: "plain",
         width: 1504,
         height: 875,
+        recorte: 11,
       },
       {
         src: "/solutions/Wallets.png",
         alt: "DARVA contractor wallet with charges and deductions",
-        kind: "plain",
         width: 1504,
         height: 875,
+        recorte: 11,
       },
     ],
   },
@@ -228,8 +228,25 @@ const FEATURES: SolutionFeature[] = [
     title: "Plan rotas without the spreadsheets",
     description:
       "Build and share schedules, manage availability and keep every route covered.",
-    image: "/web/Schedule.png",
-    imageAlt: "DARVA scheduling screen",
+    buttons: [
+      { label: "Schedule Availability", icon: "calendario", slide: 0 },
+      { label: "Manage Team Member", icon: "perfil", slide: 1 },
+      { label: "Daily Tasks", icon: "avaliacao", slide: 2 },
+    ],
+    slides: [
+      { src: "/web/Schedule.png", alt: "DARVA services schedule screen" },
+      {
+        src: "/web/Schedule-sidemenu.png",
+        alt: "DARVA schedule with the driver details panel open",
+      },
+      {
+        src: "/solutions/schedule/schedule003.png",
+        alt: "Availability, daily tasks and check-in screens in the DARVA app",
+        kind: "mobile",
+        width: 1891,
+        height: 873,
+      },
+    ],
   },
   {
     eyebrow: "Fleet",
@@ -237,8 +254,68 @@ const FEATURES: SolutionFeature[] = [
     title: "Keep every vehicle on the road",
     description:
       "Inspections, damage reports, maintenance and hire agreements for your whole fleet.",
-    image: "/web/Fleet.png",
-    imageAlt: "DARVA fleet management screen",
+    // Cada botão mostra só as próprias imagens (pasta public/solutions/fleet).
+    buttons: [
+      {
+        label: "Inspection",
+        icon: "avaliacao",
+        slides: [
+          {
+            src: "/solutions/fleet/inspections01.png",
+            alt: "Vehicle inspection steps in the DARVA app",
+            kind: "mobile",
+            width: 1516,
+            height: 873,
+          },
+          {
+            src: "/solutions/fleet/Inspection02.png",
+            alt: "Vehicle inspection review and result in the DARVA app",
+            kind: "mobile",
+            width: 1516,
+            height: 873,
+          },
+        ],
+      },
+      {
+        label: "Damage Mobile",
+        icon: "celular",
+        slides: [
+          {
+            src: "/solutions/fleet/Damage-Mobile.png",
+            alt: "Vehicle damage reports in the DARVA app",
+            kind: "mobile",
+            width: 1516,
+            height: 873,
+          },
+        ],
+      },
+      {
+        label: "Damage Web",
+        icon: "painel",
+        slides: [
+          {
+            src: "/solutions/fleet/Damage-Web.png",
+            alt: "Vehicle damage reports on the DARVA platform",
+            kind: "mobile",
+            width: 2143,
+            height: 1066,
+          },
+        ],
+      },
+      {
+        label: "Hire Agreement",
+        icon: "contrato",
+        slides: [
+          {
+            src: "/solutions/fleet/HireAgreement001.png",
+            alt: "Vehicle condition report with damage assessment on the DARVA platform",
+            kind: "screen",
+            width: 1488,
+            height: 1034,
+          },
+        ],
+      },
+    ],
   },
   {
     eyebrow: "Finance",
@@ -246,8 +323,50 @@ const FEATURES: SolutionFeature[] = [
     title: "Invoices and payments, simplified",
     description:
       "Generate invoices, handle disputes and keep a clear view of every payment.",
-    image: "/web/Finance.png",
-    imageAlt: "DARVA finance and invoices screen",
+    // Cada botão mostra só as próprias imagens (pasta public/solutions/finance).
+    buttons: [
+      {
+        label: "Manage Invoices",
+        icon: "painel",
+        slides: [
+          { src: "/web/Finance.png", alt: "DARVA invoices screen" },
+          { src: "/web/Finance-Invoices.png", alt: "DARVA review invoices screen" },
+        ],
+      },
+      {
+        label: "Invoice Mobile",
+        icon: "celular",
+        slides: [
+          {
+            src: "/solutions/finance/Mobile-Invoices.png",
+            alt: "Invoices, payment summary and disputes in the DARVA app",
+            kind: "mobile",
+            width: 1516,
+            height: 873,
+          },
+        ],
+      },
+      {
+        label: "Payment",
+        icon: "carteira",
+        slides: [
+          {
+            src: "/solutions/finance/Payment 01.png",
+            alt: "DARVA payment types screen",
+            kind: "screen",
+            width: 1488,
+            height: 889,
+          },
+          {
+            src: "/solutions/finance/Payment 02.png",
+            alt: "Adding a new payment type in DARVA",
+            kind: "screen",
+            width: 1488,
+            height: 889,
+          },
+        ],
+      },
+    ],
   },
   // --- Itens novos (textos de rascunho, revisar) ---
   {
@@ -256,6 +375,8 @@ const FEATURES: SolutionFeature[] = [
     title: "Stay compliant without the paperwork",
     description:
       "Track expiry dates, right-to-work and licence checks, with automatic alerts before anything lapses.",
+    image: "/web/Compliance.png",
+    imageAlt: "DARVA compliance screen",
   },
   {
     eyebrow: "Maintenance",
@@ -263,6 +384,49 @@ const FEATURES: SolutionFeature[] = [
     title: "Keep vehicles road-ready",
     description:
       "Plan services, log repairs and follow every job until the vehicle is back on the road.",
+    // Cada botão mostra só as próprias imagens (pasta public/solutions/maintenance).
+    buttons: [
+      {
+        label: "Booking Mobile",
+        icon: "celular",
+        slides: [
+          {
+            src: "/solutions/maintenance/Booking-Mobile.png",
+            alt: "Booking a maintenance or van swap slot in the DARVA app",
+            kind: "mobile",
+            width: 1516,
+            height: 873,
+          },
+        ],
+      },
+      {
+        label: "Booking Manage",
+        icon: "calendario",
+        slides: [
+          {
+            src: "/solutions/maintenance/Booking-Manage01.png",
+            alt: "Maintenance booking availability on the DARVA platform",
+            kind: "screen",
+            width: 1488,
+            height: 833,
+          },
+          {
+            src: "/solutions/maintenance/Booking-Manage02.png",
+            alt: "Maintenance booking confirmation on the DARVA platform",
+            kind: "screen",
+            width: 1488,
+            height: 833,
+          },
+          {
+            src: "/solutions/maintenance/Booking-Manage03.png",
+            alt: "Completed maintenance bookings on the DARVA platform",
+            kind: "screen",
+            width: 1488,
+            height: 833,
+          },
+        ],
+      },
+    ],
   },
   {
     eyebrow: "Inspections",
@@ -270,6 +434,37 @@ const FEATURES: SolutionFeature[] = [
     title: "Vehicle checks from any phone",
     description:
       "Daily inspections and damage reports with photos, sent straight to your team.",
+    // Carrossel com as imagens da pasta public/solutions/inspection, na ordem.
+    slides: [
+      {
+        src: "/solutions/inspection/Inspection01.png",
+        alt: "Starting a vehicle inspection in the DARVA app",
+        kind: "mobile",
+        width: 1516,
+        height: 873,
+      },
+      {
+        src: "/solutions/inspection/Inspection02.png",
+        alt: "Taking photos of the rear of the vehicle in the DARVA app",
+        kind: "mobile",
+        width: 1516,
+        height: 873,
+      },
+      {
+        src: "/solutions/inspection/Inspection03.png",
+        alt: "Taking photos of the engine and underneath the vehicle in the DARVA app",
+        kind: "mobile",
+        width: 1516,
+        height: 873,
+      },
+      {
+        src: "/solutions/inspection/Inspection04.png",
+        alt: "Reviewing and finishing an inspection in the DARVA app",
+        kind: "mobile",
+        width: 1516,
+        height: 873,
+      },
+    ],
   },
   {
     eyebrow: "Documents",
@@ -277,6 +472,30 @@ const FEATURES: SolutionFeature[] = [
     title: "Every document in one place",
     description:
       "Collect, sign and store contractor documents digitally, organised by type and always up to date.",
+    // Carrossel com as imagens da pasta public/solutions/documents, na ordem.
+    slides: [
+      {
+        src: "/solutions/documents/Documents01.png",
+        alt: "Document list on the DARVA platform",
+        kind: "screen",
+        width: 1488,
+        height: 860,
+      },
+      {
+        src: "/solutions/documents/Documents02.png",
+        alt: "Adding a new document on the DARVA platform",
+        kind: "screen",
+        width: 1488,
+        height: 860,
+      },
+      {
+        src: "/solutions/documents/Documents03.png",
+        alt: "Preparing a PDF document for signature on the DARVA platform",
+        kind: "screen",
+        width: 1488,
+        height: 860,
+      },
+    ],
   },
   {
     eyebrow: "Training",
@@ -284,6 +503,43 @@ const FEATURES: SolutionFeature[] = [
     title: "Train and assess your team",
     description:
       "Share training content and assessments, and see who has completed what.",
+    // Cada botão mostra só as próprias imagens (pasta public/solutions/training).
+    buttons: [
+      {
+        label: "Manage your team trainings",
+        icon: "curso",
+        slides: [
+          { src: "/web/Training.png", alt: "Trainings created on the DARVA platform" },
+          {
+            src: "/solutions/training/Training 02.png",
+            alt: "Contractors training history on the DARVA platform",
+            kind: "screen",
+            width: 1488,
+            height: 930,
+          },
+          {
+            src: "/solutions/training/Training 03.png",
+            alt: "Training results by team member on the DARVA platform",
+            kind: "screen",
+            width: 1488,
+            height: 930,
+          },
+        ],
+      },
+      {
+        label: "Training mobile",
+        icon: "celular",
+        slides: [
+          {
+            src: "/solutions/training/training-Moble.png",
+            alt: "Watching a training and answering its questionnaire in the DARVA app",
+            kind: "mobile",
+            width: 1843,
+            height: 873,
+          },
+        ],
+      },
+    ],
   },
   {
     eyebrow: "Operations",

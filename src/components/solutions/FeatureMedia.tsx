@@ -17,6 +17,9 @@ export type FeatureSlide = {
   kind?: "screen" | "mobile" | "plain";
   width?: number;
   height?: number;
+  // Só em "screen": espessura (px do arquivo) de uma moldura desenhada dentro
+  // da própria imagem. Ela é recortada, para a tela ficar igual às outras.
+  recorte?: number;
 };
 
 // ============================================================================
@@ -68,6 +71,16 @@ export default function FeatureMedia({
       {slides.map((slide, index) => {
         const isActive = index === active;
         const screen = (slide.kind ?? "screen") === "screen";
+        const largura = slide.width ?? 2252;
+        const altura = slide.height ?? 1300;
+        const recorte = slide.recorte ?? 0;
+        // Tela com proporção diferente do espaço (744x430): a moldura acompanha
+        // a imagem, para não esticar.
+        const foraDoPadrao =
+          Math.abs(largura / altura / (744 / 430) - 1) > 0.03;
+        const maisLarga = largura / altura > 744 / 430;
+        const sobraX = `${(-recorte / (largura - 2 * recorte)) * 100}%`;
+        const sobraY = `${(-recorte / (altura - 2 * recorte)) * 100}%`;
         return (
           <motion.div
             key={slide.src}
@@ -85,16 +98,31 @@ export default function FeatureMedia({
             style={{ zIndex: isActive ? 2 : 1 }}
           >
             {screen ? (
-              <div className="relative size-full overflow-hidden rounded-2xl bg-white shadow-[0_12px_32px_rgba(32,32,32,0.14)] sm:rounded-3xl">
-                <Image
-                  src={slide.src}
-                  alt={slide.alt}
-                  width={slide.width ?? 2252}
-                  height={slide.height ?? 1300}
-                  quality={90}
-                  sizes="(min-width: 800px) 744px, calc(100vw - 48px)"
-                  className="absolute inset-0 size-full object-fill"
-                />
+              <div
+                className={`relative overflow-hidden rounded-2xl bg-white shadow-[0_12px_32px_rgba(32,32,32,0.14)] sm:rounded-3xl ${!foraDoPadrao ? "size-full" : maisLarga ? "top-1/2 w-full -translate-y-1/2" : "mx-auto h-full max-w-full"}`}
+                style={
+                  foraDoPadrao ? { aspectRatio: largura / altura } : undefined
+                }
+              >
+                <div
+                  className="absolute"
+                  style={{
+                    left: sobraX,
+                    right: sobraX,
+                    top: sobraY,
+                    bottom: sobraY,
+                  }}
+                >
+                  <Image
+                    src={slide.src}
+                    alt={slide.alt}
+                    width={largura}
+                    height={altura}
+                    quality={90}
+                    sizes="(min-width: 800px) 744px, calc(100vw - 48px)"
+                    className="!h-full w-full object-fill"
+                  />
+                </div>
               </div>
             ) : (
               <Image
