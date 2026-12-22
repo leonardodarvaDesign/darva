@@ -1,6 +1,10 @@
 "use client";
 
 import BookDemoModal from "@/src/components/sections/BookDemoModal";
+import TelaComLegendas, {
+  duracaoLegendas,
+  IconeInspecao,
+} from "@/src/components/sections/TelaComLegendas";
 import Button from "@/src/components/ui/Button";
 import Container from "@/src/components/ui/Container";
 import {
@@ -117,6 +121,8 @@ const CARDS = [
       "Schedules, tasks and important updates go straight to every team member's phone.",
     imagem: "/mobile/png/Home.png",
     celular: true,
+    // Celular parado com legendas e setas (textos em TelaComLegendas.tsx).
+    legendas: "home" as const,
   },
   {
     icone: "appInvoice",
@@ -125,6 +131,7 @@ const CARDS = [
       "Contractors check their weekly invoices and payments in the app, and raise disputes in a tap.",
     imagem: "/mobile/png/Invoice.png",
     celular: true,
+    legendas: "invoice" as const,
   },
   {
     icone: "appInspection",
@@ -133,6 +140,7 @@ const CARDS = [
       "Drivers complete vehicle inspections from their phone, with checklists and photos.",
     imagem: "/mobile/png/Inspection.png",
     celular: true,
+    legendas: "inspection",
   },
 ] as const;
 
@@ -184,27 +192,6 @@ function IconeGauge({
     >
       <path d="M10.0003 11.6667L13.3337 8.33341M2.78366 15.8334C2.05217 14.5666 1.66705 13.1295 1.66699 11.6667C1.66694 10.2038 2.05195 8.76673 2.78334 7.49986C3.51473 6.23298 4.56672 5.18095 5.83357 4.44952C7.10042 3.71808 8.53748 3.33301 10.0003 3.33301C11.4632 3.33301 12.9002 3.71808 14.1671 4.44952C15.4339 5.18095 16.4859 6.23298 17.2173 7.49986C17.9487 8.76673 18.3337 10.2038 18.3337 11.6667C18.3336 13.1295 17.9485 14.5666 17.217 15.8334" />
     </svg>
-  );
-}
-
-// Ícone de inspeção da seção do App (public/icons/Inspection.svg), pintado na
-// cor do texto.
-function IconeInspecao({ size = 24 }: { size?: number; strokeWidth?: number }) {
-  return (
-    <span
-      aria-hidden="true"
-      className="inline-block shrink-0 bg-current"
-      style={{
-        width: size,
-        height: size,
-        maskImage: "url(/icons/Inspection.svg)",
-        WebkitMaskImage: "url(/icons/Inspection.svg)",
-        maskSize: "contain",
-        WebkitMaskSize: "contain",
-        maskRepeat: "no-repeat",
-        WebkitMaskRepeat: "no-repeat",
-      }}
-    />
   );
 }
 
@@ -443,12 +430,18 @@ export default function WhyDarva({
     }
   };
 
+  // O card com legendas fica mais tempo, para dar para ler.
+  const cardAtual = CARDS[indice(posicao)];
+  const legendas = "legendas" in cardAtual ? cardAtual.legendas : undefined;
   useEffect(() => {
     if (!inView || pausado || !tocando || reduceMotion) return;
-    const espera = (PAUSA_INICIAL + DURACAO_ANIMACAO + TEMPO_NO_FIM) * 1000;
+    const espera =
+      (legendas
+        ? duracaoLegendas(legendas)
+        : PAUSA_INICIAL + DURACAO_ANIMACAO + TEMPO_NO_FIM) * 1000;
     const timer = window.setTimeout(() => andar(1), espera);
     return () => window.clearTimeout(timer);
-  }, [posicao, inView, pausado, tocando, reduceMotion]);
+  }, [posicao, legendas, inView, pausado, tocando, reduceMotion]);
 
   const show = inView || !!reduceMotion;
   const enter = (delay: number) => ({
@@ -573,12 +566,22 @@ export default function WhyDarva({
                         ].join(" ")}
                       >
                         <span className="block w-full">
-                          <TelaComZoom
-                            src={resolverImagem(card.imagem, arquivosImagens)}
-                            alt={`DARVA ${card.titulo} screen`}
-                            ativo={isActive && inView}
-                            celular={"celular" in card}
-                          />
+                          {"legendas" in card ? (
+                            <TelaComLegendas
+                              src={card.imagem}
+                              alt={`DARVA ${card.titulo} screen`}
+                              ativo={isActive && inView}
+                              desktop={desktop}
+                              legendas={card.legendas}
+                            />
+                          ) : (
+                            <TelaComZoom
+                              src={resolverImagem(card.imagem, arquivosImagens)}
+                              alt={`DARVA ${card.titulo} screen`}
+                              ativo={isActive && inView}
+                              celular={"celular" in card}
+                            />
+                          )}
                         </span>
 
                         <span
