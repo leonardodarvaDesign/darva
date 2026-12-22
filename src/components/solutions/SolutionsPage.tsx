@@ -11,6 +11,13 @@ import FeatureMedia, {
 // Os textos e imagens de cada página ficam em app/web/page.tsx e
 // app/mobile/page.tsx — este arquivo só define o layout.
 
+export type SolutionButton = {
+  label: string;
+  icon?: string;
+  slide?: number;
+  slides?: FeatureSlide[];
+};
+
 export type SolutionFeature = {
   eyebrow: string; // etiqueta pequena acima do título (ex.: "Recruitment")
   title: string;
@@ -21,7 +28,8 @@ export type SolutionFeature = {
   // Modal "View More": botões do painel azul. "icon" é um nome da lista
   // ICONES_DOS_BOTOES (em SolutionCards.tsx); "slide" (0 = primeira imagem)
   // faz o botão mostrar aquela imagem do slider.
-  buttons?: { label: string; icon?: string; slide?: number }[];
+  // "slides" dá ao botão o seu próprio carrossel (uma imagem só = sem carrossel).
+  buttons?: SolutionButton[];
   image?: string; // caminho dentro de /public (ex.: "/web/Fleet.png")
   imageAlt?: string;
   // Ilustração do card (página Solutions). Ex.: "/solutions/Fleet-Ilustra.svg".

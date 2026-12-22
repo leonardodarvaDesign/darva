@@ -32,6 +32,19 @@ function ilustra(nome: string) {
   return undefined;
 }
 
+// Telas dos botões do Recruitment (pasta public/solutions/recruitment).
+// tipo: "screen" = tela do sistema, "mobile" = celulares sem moldura,
+// "plain" = imagem que já vem pronta, sem moldura nova.
+function telaRecruitment(
+  nome: string,
+  width: number,
+  height: number,
+  kind: "screen" | "mobile" | "plain",
+  alt: string,
+) {
+  return { src: `/solutions/recruitment/${nome}.png`, width, height, kind, alt };
+}
+
 const FEATURES: SolutionFeature[] = [
   {
     eyebrow: "Recruitment",
@@ -40,15 +53,72 @@ const FEATURES: SolutionFeature[] = [
     // caminhao, contrato, carro, novo, livro, curso, avaliacao, documento,
     // pasta, recibo, carteira, painel ou check.
     buttons: [
+      // Sem "slides" próprios: mostra as imagens gerais do Recruitment.
       { label: "Profile Creation", icon: "perfil" },
-      { label: "DBS", icon: "dbs" },
-      { label: "Ride Along", icon: "caminhao" },
-      { label: "SLA", icon: "contrato" },
-      { label: "Vehicle Collection", icon: "carro" },
-      { label: "Flex Creation", icon: "novo" },
-      { label: "Amazon Classroom Training", icon: "livro" },
-      { label: "Self Awareness", icon: "curso" },
-      { label: "Driver Assessment", icon: "avaliacao" },
+      {
+        label: "DBS",
+        icon: "dbs",
+        slides: [
+          telaRecruitment("DBS", 1979, 873, "mobile", "DBS check on the DARVA platform and app"),
+        ],
+      },
+      {
+        label: "Ride Along",
+        icon: "caminhao",
+        slides: [
+          telaRecruitment("ride01", 917, 873, "mobile", "Ride along scheduling in the DARVA app"),
+          telaRecruitment("ride02", 1488, 860, "screen", "Ride along details in candidate onboarding"),
+          telaRecruitment("ride03", 1516, 873, "mobile", "Ride along candidate list and assessment in the DARVA app"),
+        ],
+      },
+      {
+        label: "SLA",
+        icon: "contrato",
+        slides: [
+          telaRecruitment("sla01", 1488, 860, "screen", "SLA step in candidate onboarding"),
+          telaRecruitment("sla02", 973, 873, "mobile", "Contract reading and signature in the DARVA app"),
+        ],
+      },
+      {
+        label: "Vehicle Collection",
+        icon: "carro",
+        slides: [
+          telaRecruitment("VehicleCollection01", 1488, 860, "screen", "Vehicle collection step in candidate onboarding"),
+          telaRecruitment("VehicleCollection02", 1488, 833, "plain", "Maintenance and van swap booking screen"),
+        ],
+      },
+      {
+        label: "Flex Creation",
+        icon: "novo",
+        slides: [
+          telaRecruitment("flex01", 1488, 860, "screen", "Flex creation step in candidate onboarding"),
+          telaRecruitment("flex02", 1947, 873, "mobile", "Flex account creation on the DARVA platform and app"),
+        ],
+      },
+      {
+        label: "Amazon Classroom Training",
+        icon: "livro",
+        slides: [
+          telaRecruitment("amazon01", 1488, 860, "screen", "Amazon classroom training login details"),
+          telaRecruitment("amazon02", 973, 873, "mobile", "Amazon classroom training in the DARVA app"),
+        ],
+      },
+      {
+        label: "Self Awareness",
+        icon: "curso",
+        slides: [
+          telaRecruitment("self01", 1488, 860, "screen", "Self awareness results in candidate onboarding"),
+          telaRecruitment("sef02", 1516, 873, "mobile", "Self awareness questionnaire in the DARVA app"),
+        ],
+      },
+      {
+        label: "Driver Assessment",
+        icon: "avaliacao",
+        slides: [
+          telaRecruitment("DriverAss01", 1488, 860, "screen", "Driver assessment booking"),
+          telaRecruitment("DriverAss02", 1516, 873, "mobile", "Driver assessment and vehicle booking in the DARVA app"),
+        ],
+      },
     ],
     // Texto antigo do modal (não aparece mais quando há "buttons").
     details: [

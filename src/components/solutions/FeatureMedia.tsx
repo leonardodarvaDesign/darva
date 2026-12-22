@@ -104,7 +104,7 @@ export default function FeatureMedia({
                 height={slide.height ?? 875}
                 quality={90}
                 sizes="(min-width: 800px) 744px, calc(100vw - 48px)"
-                className="size-full object-contain"
+                className="!h-full w-full object-contain"
               />
             )}
           </motion.div>

@@ -4,7 +4,10 @@ import Container from "@/src/components/ui/Container";
 import Button from "@/src/components/ui/Button";
 import DemoButton from "@/src/components/solutions/DemoButton";
 import FeatureMedia from "@/src/components/solutions/FeatureMedia";
-import type { SolutionFeature } from "@/src/components/solutions/SolutionsPage";
+import type {
+  SolutionButton,
+  SolutionFeature,
+} from "@/src/components/solutions/SolutionsPage";
 import {
   BookOpen,
   Car,
@@ -300,7 +303,7 @@ function ConteudoDoModal({
   feature: SolutionFeature;
   onClose: () => void;
 }) {
-  const slides =
+  const slidesGerais =
     feature.slides ??
     (feature.image
       ? [{ src: feature.image, alt: feature.imageAlt ?? feature.title }]
@@ -311,7 +314,7 @@ function ConteudoDoModal({
     () =>
       feature.buttons ??
       (feature.details?.flatMap((g) => g.items) ?? feature.bullets ?? []).map(
-        (label): { label: string; icon?: string; slide?: number } => ({
+        (label): SolutionButton => ({
           label,
         }),
       ),
@@ -321,20 +324,39 @@ function ConteudoDoModal({
   const [selecionado, setSelecionado] = useState(0);
   const [slide, setSlide] = useState(botoes[0]?.slide ?? 0);
 
-  // Botão clicado: fica em destaque e, se tiver imagem, o slider vai até ela.
+  // Celular/tablet: os botões são um carrossel horizontal, como na seção App
+  // da home. Mantém o botão escolhido no centro (rola só a faixa de botões).
+  const reduceMotion = useReducedMotion();
+  const faixaRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const faixa = faixaRef.current;
+    const botao = faixa?.children[selecionado] as HTMLElement | undefined;
+    if (!faixa || !botao || faixa.scrollWidth <= faixa.clientWidth) return;
+    faixa.scrollTo({
+      left: botao.offsetLeft - (faixa.clientWidth - botao.offsetWidth) / 2,
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
+  }, [selecionado, reduceMotion]);
+
+  // Botão com imagens próprias: o slider mostra só as dele.
+  const slidesDoBotao = botoes[selecionado]?.slides;
+  const slides = slidesDoBotao ?? slidesGerais;
+
+  // Botão clicado: fica em destaque e o slider mostra as imagens dele.
   const escolher = (index: number) => {
+    if (index === selecionado) return;
     setSelecionado(index);
-    const alvo = botoes[index].slide;
-    if (alvo !== undefined) setSlide(alvo);
+    setSlide(botoes[index].slide ?? 0);
   };
   // Slider trocou sozinho: destaca o botão daquela imagem (se houver).
   const aoTrocarSlide = useCallback(
     (index: number) => {
       setSlide(index);
+      if (slidesDoBotao) return;
       const botao = botoes.findIndex((b) => b.slide === index);
       if (botao !== -1) setSelecionado(botao);
     },
-    [botoes],
+    [botoes, slidesDoBotao],
   );
 
   return (
@@ -348,12 +370,14 @@ function ConteudoDoModal({
       >
         <X size={30} strokeWidth={1.75} />
       </button>
-      <div className="grid max-h-[92vh] overflow-y-auto lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
+      <div className="grid max-h-[92vh] grid-cols-[minmax(0,1fr)] overflow-y-auto lg:grid-cols-[minmax(0,1.45fr)_minmax(0,1fr)]">
         {/* Esquerda: slider de telas */}
         <div className="flex items-center bg-white p-6 sm:p-10">
           {slides ? (
-            <div className={`w-full ${slides.length > 1 ? "mb-7" : ""}`}>
+            <div className="mb-7 w-full">
               <FeatureMedia
+                // Recomeça o slider quando as imagens mudam de botão.
+                key={slides[0].src}
                 slides={slides}
                 ativo={slide}
                 aoTrocar={aoTrocarSlide}
@@ -388,7 +412,10 @@ function ConteudoDoModal({
           </p>
 
           {botoes.length > 0 && (
-            <div className="mt-8 grid gap-3 sm:grid-cols-2">
+            <div
+              ref={faixaRef}
+              className="relative -mx-6 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 py-3 [scrollbar-width:none] sm:-mx-10 sm:px-10 lg:mx-0 lg:mt-8 lg:grid lg:grid-cols-2 lg:overflow-visible lg:p-0 [&::-webkit-scrollbar]:hidden"
+            >
               {botoes.map((botao, index) => {
                 const ativo = index === selecionado;
                 const Icone =
@@ -400,7 +427,7 @@ function ConteudoDoModal({
                     aria-pressed={ativo}
                     onClick={() => escolher(index)}
                     className={[
-                      "flex cursor-pointer items-center gap-2 rounded-lg p-2 text-left leading-tight transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1D1F]",
+                      "flex cursor-pointer items-center gap-2 rounded-lg p-2 max-lg:min-h-11 max-lg:shrink-0 max-lg:snap-center max-lg:whitespace-nowrap max-lg:px-4 text-left leading-tight transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1D1F]",
                       ativo
                         ? "bg-white text-[#0B1D1F] shadow-[0_6px_16px_rgba(11,29,31,0.18)]"
                         : "bg-white/45 text-[#0B1D1F]/65 hover:bg-white/70 hover:text-[#0B1D1F]",
@@ -423,7 +450,7 @@ function ConteudoDoModal({
             </div>
           )}
 
-          <div className="mt-8 lg:mt-auto lg:pt-8">
+          <div className="mt-5 lg:mt-auto lg:pt-8">
             <DemoButton variant="dark" />
           </div>
         </div>
