@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 import Header from "@/src/components/layout/Header";
 import Footer from "@/src/components/layout/Footer";
 import MobileHero from "@/src/components/sections/MobileHero";
+import ForContractors from "@/src/components/sections/ForContractors";
+import OurImpact from "@/src/components/sections/OurImpact";
 import SolutionsPage, {
   type SolutionFeature,
 } from "@/src/components/solutions/SolutionsPage";
@@ -84,7 +86,13 @@ export default function MobilePage() {
       <main>
         <SolutionsPage
           variant="mobile"
-          hero={<MobileHero />}
+          hero={
+            <>
+              <MobileHero />
+              <OurImpact />
+              <ForContractors />
+            </>
+          }
           features={FEATURES}
         />
       </main>

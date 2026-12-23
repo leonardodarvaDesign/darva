@@ -21,7 +21,7 @@ import HireAgreementImage from "../../../public/mobile/png/Hire-Agreement.png";
 import InspectionImage from "../../../public/mobile/png/Inspection.png";
 import DamageReportsImage from "../../../public/mobile/png/Damage-Reports.png";
 
-type AppFeature = {
+export type AppFeature = {
   title: string;
   /** A lucide icon, or the path of a 16x16 icon file in /public/icons. */
   icon: LucideIcon | string;
@@ -109,11 +109,34 @@ function FeatureIcon({
 // Same timing as SolutionsOverview: each screen stays for 8s, then moves on.
 const FEATURE_DURATION_MS = 8_000;
 
-export default function AppShowcase() {
+type AppShowcaseProps = {
+  id?: string;
+  eyebrow?: string;
+  title?: string;
+  description?: string;
+  /** Até 8 itens: no desktop são 2 colunas de 4 cards. */
+  features?: AppFeature[];
+  /** Botão "See More", que leva à página Mobile. */
+  showSeeMore?: boolean;
+  /** Letra um pouco menor no título e nos cards, para textos longos. */
+  compact?: boolean;
+};
+
+// Sem props = seção App da home. A página Mobile usa a mesma seção com outros
+// textos e telas (ver ForContractors.tsx).
+export default function AppShowcase({
+  id = "about",
+  eyebrow = "Darva App",
+  title = "Everything your contractors need in one app",
+  description = "Manage with less operational effort. A solution designed for companies that want to scale safely.",
+  features = appFeatures,
+  showSeeMore = true,
+  compact = false,
+}: AppShowcaseProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [featureCycle, setFeatureCycle] = useState(0);
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
-  const activeFeature = appFeatures[activeIndex];
+  const activeFeature = features[activeIndex];
   const reduceMotion = useReducedMotion();
   const cardsRef = useRef<HTMLElement>(null);
 
@@ -125,19 +148,20 @@ export default function AppShowcase() {
     if (!cards || !activeCard || cards.scrollWidth <= cards.clientWidth) return;
     cards.scrollTo({
       left:
-        activeCard.offsetLeft - (cards.clientWidth - activeCard.offsetWidth) / 2,
+        activeCard.offsetLeft -
+        (cards.clientWidth - activeCard.offsetWidth) / 2,
       behavior: reduceMotion ? "auto" : "smooth",
     });
   }, [activeIndex, reduceMotion]);
 
   useEffect(() => {
     const nextFeatureTimeoutId = window.setTimeout(() => {
-      setActiveIndex((currentIndex) => (currentIndex + 1) % appFeatures.length);
+      setActiveIndex((currentIndex) => (currentIndex + 1) % features.length);
       setFeatureCycle((cycle) => cycle + 1);
     }, FEATURE_DURATION_MS);
 
     return () => window.clearTimeout(nextFeatureTimeoutId);
-  }, [activeIndex, featureCycle]);
+  }, [activeIndex, featureCycle, features.length]);
 
   function selectFeature(index: number) {
     setActiveIndex(index);
@@ -146,7 +170,7 @@ export default function AppShowcase() {
 
   return (
     <section
-      id="about"
+      id={id}
       className="overflow-hidden bg-primary py-20 min-[45rem]:py-[140px] lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:pt-[max(96px,12svh)] lg:pb-[clamp(40px,6svh,140px)]"
     >
       <div className="mx-auto w-full max-w-[1126px] px-6">
@@ -159,14 +183,15 @@ export default function AppShowcase() {
           <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:self-end">
             <header>
               <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#0B1D1F]">
-                Darva App
+                {eyebrow}
               </p>
-              <h2 className="mt-1 max-w-[620px] font-display text-3xl font-normal leading-[1.15] text-[#0B1D1F] sm:text-[40px]">
-                Everything your contractors need in one app
+              <h2
+                className={`mt-1 max-w-[620px] font-display text-3xl font-normal leading-[1.15] text-[#0B1D1F] ${compact ? "sm:text-[38px]" : "sm:text-[40px]"}`}
+              >
+                {title}
               </h2>
               <p className="mt-3 max-w-[560px] text-base leading-relaxed text-[#0B1D1F]/80 sm:text-lg">
-                Manage with less operational effort. A solution designed for
-                companies that want to scale safely.
+                {description}
               </p>
             </header>
 
@@ -176,10 +201,10 @@ export default function AppShowcase() {
             */}
             <nav
               ref={cardsRef}
-              aria-label="Darva app features"
+              aria-label={`${eyebrow} features`}
               className="-mx-6 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 py-3 [scrollbar-width:none] lg:mx-0 lg:mt-[clamp(16px,3svh,32px)] lg:grid lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-4 lg:gap-x-5 lg:gap-y-4 lg:overflow-visible lg:px-0 lg:py-0 [&::-webkit-scrollbar]:hidden"
             >
-              {appFeatures.map(({ title, icon }, index) => {
+              {features.map(({ title, icon }, index) => {
                 const isActive = index === activeIndex;
 
                 return (
@@ -198,13 +223,15 @@ export default function AppShowcase() {
                     <FeatureIcon
                       icon={icon}
                       size={isActive ? 20 : 18}
-                      className={isActive ? "text-[#0B1D1F]" : "text-[#0B1D1F]/65"}
+                      className={
+                        isActive ? "text-[#0B1D1F]" : "text-[#0B1D1F]/65"
+                      }
                     />
                     <span
                       className={
                         isActive
-                          ? "text-lg font-semibold lg:text-xl"
-                          : "text-base font-normal lg:text-lg"
+                          ? `text-lg font-semibold ${compact ? "lg:text-[17px]" : "lg:text-xl"}`
+                          : `text-base font-normal ${compact ? "" : "lg:text-lg"}`
                       }
                     >
                       {title}
@@ -293,12 +320,14 @@ export default function AppShowcase() {
             >
               Book a Free Demo
             </Button>
-            <a
-              href="/mobile"
-              className="ui-button inline-flex min-h-12 items-center justify-center rounded-xl bg-[#e9eded] px-6 text-base font-semibold text-[#0B1D1F]/70 transition-colors hover:bg-white hover:text-[#0B1D1F]"
-            >
-              See More
-            </a>
+            {showSeeMore && (
+              <a
+                href="/mobile"
+                className="ui-button inline-flex min-h-12 items-center justify-center rounded-xl bg-[#e9eded] px-6 text-base font-semibold text-[#0B1D1F]/70 transition-colors hover:bg-white hover:text-[#0B1D1F]"
+              >
+                See More
+              </a>
+            )}
           </div>
         </div>
       </div>
