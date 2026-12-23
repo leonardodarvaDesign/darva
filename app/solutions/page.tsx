@@ -547,6 +547,8 @@ const FEATURES: SolutionFeature[] = [
     title: "Run daily operations smoothly",
     description:
       "Assign tasks, follow progress and keep every depot running on time.",
+    image: "/web/dashboard.png",
+    imageAlt: "DARVA operations dashboard",
   },
   {
     eyebrow: "Communication",
@@ -554,6 +556,15 @@ const FEATURES: SolutionFeature[] = [
     title: "Talk to your whole workforce",
     description:
       "Send updates and notifications, and let contractors reach the right department directly.",
+    slides: [
+      {
+        src: "/solutions/chat/chat.png",
+        alt: "Chat between a driver and the team, in the DARVA app and on the platform",
+        kind: "mobile",
+        width: 1283,
+        height: 1023,
+      },
+    ],
   },
 ];
 

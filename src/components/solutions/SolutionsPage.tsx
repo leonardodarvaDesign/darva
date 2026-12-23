@@ -227,10 +227,10 @@ export default function SolutionsPage({
       {/* Chamada final */}
       <section className="bg-[#0A2427] py-20 text-white sm:py-24">
         <Container className="text-center">
-          <h2 className="mx-auto max-w-[700px] font-display text-3xl font-normal leading-[1.15] sm:text-5xl">
+          <h2 className="mx-auto max-w-[900px] font-display text-3xl font-normal leading-[1.15] sm:text-5xl">
             Ready to see DARVA in action?
           </h2>
-          <p className="mx-auto mt-4 max-w-[560px] text-white/80">
+          <p className="mx-auto mt-4 max-w-[660px] text-white/80">
             Book a demonstration and we&apos;ll show you how DARVA fits your
             operation.
           </p>
