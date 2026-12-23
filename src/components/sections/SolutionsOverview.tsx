@@ -12,6 +12,7 @@ import {
 } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
+import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import Button from "@/src/components/ui/Button";
 import BookDemoModal from "@/src/components/sections/BookDemoModal";
@@ -198,12 +199,12 @@ export default function SolutionsOverview() {
             </p>
           </div>
           <div className="flex flex-col gap-2 max-sm:order-last max-sm:mt-6 sm:shrink-0 sm:flex-row sm:items-center">
-            <a
-              href="#login"
+            <Link
+              href="/solutions"
               className="ui-button inline-flex min-w-[132px] items-center justify-center rounded-lg max-sm:w-full bg-gray-100 px-6 py-2.5 text-sm font-semibold text-[#292929] transition-colors hover:bg-gray-200 "
             >
               See More
-            </a>
+            </Link>
             <Button
               type="button"
               onClick={() => setIsDemoModalOpen(true)}

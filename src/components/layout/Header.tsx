@@ -97,6 +97,7 @@
 //   );
 // }
 // 
+import BookDemoModal from "@/src/components/sections/BookDemoModal";
 import Button from "@/src/components/ui/Button";
 import Image from "next/image";
 import Link from "next/link";
@@ -111,13 +112,14 @@ const PARTE_DA_HERO_ROLADA = 0.5;
 
 // Links do menu. "/#..." leva a uma seção da home (funciona de qualquer página);
 // "/solutions", "/mobile" e "/pricing" são páginas próprias.
-const navigation = [
+const navigation: { label: string; href?: string }[] = [
   
   { label: "Solutions", href: "/solutions" },
   { label: "Mobile", href: "/mobile" },
   { label: "Pricing", href: "/#pricing" },
   { label: "About Us", href: "/#about" },
-  { label: "Contact Us", href: "/#contact" },
+  // Sem "href": abre o formulário "Book a Free Demo".
+  { label: "Contact Us" },
 ];
 
 export default function Header() {
@@ -126,6 +128,7 @@ export default function Header() {
   const [videoEnded, setVideoEnded] = useState(false);
   // Menu do celular/tablet (telas menores que 1024px).
   const [menuOpen, setMenuOpen] = useState(false);
+  const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
   // Na home, true quando a página já rolou para fora da hero.
   const [pastHero, setPastHero] = useState(false);
   // Na home o header aparece quando o vídeo da hero termina OU quando a
@@ -176,6 +179,7 @@ export default function Header() {
   }, [menuOpen]);
 
   return (
+    <>
     <motion.header
       initial={{ opacity: 0, y: -16 }}
       animate={
@@ -203,6 +207,18 @@ export default function Header() {
         <nav aria-label="Main navigation" className="flex items-center gap-1 sm:gap-2 lg:gap-5">
           {navigation.map((item) => {
             const isActive = pathname === item.href;
+            if (!item.href) {
+              return (
+                <button
+                  key={item.label}
+                  type="button"
+                  onClick={() => setIsDemoModalOpen(true)}
+                  className="ui-button hidden cursor-pointer rounded-md px-2 py-2 text-sm font-regular text-white/75 transition-colors hover:text-white lg:inline-flex lg:px-3"
+                >
+                  {item.label}
+                </button>
+              );
+            }
             return (
               <Link
                 key={item.label}
@@ -251,6 +267,22 @@ export default function Header() {
             <ul className="border-t border-white/10 px-3 pt-2 pb-4 sm:px-5">
               {navigation.map((item) => {
                 const isActive = pathname === item.href;
+                if (!item.href) {
+                  return (
+                    <li key={item.label}>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setMenuOpen(false);
+                          setIsDemoModalOpen(true);
+                        }}
+                        className="ui-button flex w-full cursor-pointer rounded-lg px-3 py-3 text-left text-base text-white/80 transition-colors hover:bg-white/10 hover:text-white"
+                      >
+                        {item.label}
+                      </button>
+                    </li>
+                  );
+                }
                 return (
                   <li key={item.label}>
                     <Link
@@ -258,7 +290,7 @@ export default function Header() {
                       aria-current={isActive ? "page" : undefined}
                       onClick={() => setMenuOpen(false)}
                       className={[
-                        "flex rounded-lg px-3 py-3 text-base transition-colors hover:bg-white/10 hover:text-white",
+                        "ui-button flex rounded-lg px-3 py-3 text-base transition-colors hover:bg-white/10 hover:text-white",
                         isActive ? "bg-white/10 text-white" : "text-white/80",
                       ].join(" ")}
                     >
@@ -272,5 +304,10 @@ export default function Header() {
         )}
       </AnimatePresence>
     </motion.header>
+    <BookDemoModal
+      isOpen={isDemoModalOpen}
+      onClose={() => setIsDemoModalOpen(false)}
+    />
+    </>
   );
 }

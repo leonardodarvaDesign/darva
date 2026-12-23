@@ -7,7 +7,7 @@ import {
   ReceiptText,
   type LucideIcon,
 } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Button from "@/src/components/ui/Button";
@@ -114,12 +114,16 @@ type AppShowcaseProps = {
   eyebrow?: string;
   title?: string;
   description?: string;
-  /** Até 8 itens: no desktop são 2 colunas de 4 cards. */
+  /** No desktop, a 1ª metade fica na coluna da esquerda e a 2ª na direita. */
   features?: AppFeature[];
   /** Botão "See More", que leva à página Mobile. */
   showSeeMore?: boolean;
   /** Letra um pouco menor no título e nos cards, para textos longos. */
   compact?: boolean;
+  /** "light": fundo branco. Padrão: fundo na cor primária. */
+  tone?: "primary" | "light";
+  /** Desktop: celular à esquerda e texto à direita. */
+  phoneFirst?: boolean;
 };
 
 // Sem props = seção App da home. A página Mobile usa a mesma seção com outros
@@ -132,11 +136,14 @@ export default function AppShowcase({
   features = appFeatures,
   showSeeMore = true,
   compact = false,
+  tone = "primary",
+  phoneFirst = false,
 }: AppShowcaseProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [featureCycle, setFeatureCycle] = useState(0);
   const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
   const activeFeature = features[activeIndex];
+  const light = tone === "light";
   const reduceMotion = useReducedMotion();
   const cardsRef = useRef<HTMLElement>(null);
 
@@ -171,18 +178,24 @@ export default function AppShowcase({
   return (
     <section
       id={id}
-      className="overflow-hidden bg-primary py-20 min-[45rem]:py-[140px] lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:pt-[max(96px,12svh)] lg:pb-[clamp(40px,6svh,140px)]"
+      className={`overflow-hidden ${light ? "bg-white" : "bg-primary"} py-20 min-[45rem]:py-[140px] lg:flex lg:min-h-svh lg:flex-col lg:justify-center lg:pt-[max(96px,12svh)] lg:pb-[clamp(40px,6svh,140px)]`}
     >
       <div className="mx-auto w-full max-w-[1126px] px-6">
         {/*
           Desktop (≥1024px): texto + cards + botões à esquerda, celular à direita.
           Celular/tablet: texto → carrossel de cards → celular → botões.
         */}
-        <div className="grid gap-10 lg:grid-cols-[minmax(0,620px)_minmax(0,1fr)] lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-[clamp(20px,4svh,48px)]">
+        <div
+          className={`grid gap-10 ${phoneFirst ? "lg:grid-cols-[minmax(0,1fr)_minmax(0,620px)]" : "lg:grid-cols-[minmax(0,620px)_minmax(0,1fr)]"} lg:grid-rows-[auto_1fr] lg:gap-x-16 lg:gap-y-[clamp(20px,4svh,48px)]`}
+        >
           {/* Texto + cards */}
-          <div className="min-w-0 lg:col-start-1 lg:row-start-1 lg:self-end">
+          <div
+            className={`min-w-0 ${phoneFirst ? "lg:col-start-2" : "lg:col-start-1"} lg:row-start-1 lg:self-end`}
+          >
             <header>
-              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-[#0B1D1F]">
+              <p
+                className={`text-sm font-semibold uppercase tracking-[0.14em] ${light ? "text-primary-dark" : "text-[#0B1D1F]"}`}
+              >
                 {eyebrow}
               </p>
               <h2
@@ -197,15 +210,21 @@ export default function AppShowcase({
 
             {/*
               Cards: carrossel horizontal no celular/tablet;
-              grade de 2 colunas no desktop (4 cards por coluna).
+              grade de 2 colunas no desktop (metade dos cards em cada uma).
             */}
             <nav
               ref={cardsRef}
               aria-label={`${eyebrow} features`}
-              className="-mx-6 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 py-3 [scrollbar-width:none] lg:mx-0 lg:mt-[clamp(16px,3svh,32px)] lg:grid lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-4 lg:gap-x-5 lg:gap-y-4 lg:overflow-visible lg:px-0 lg:py-0 [&::-webkit-scrollbar]:hidden"
+              style={
+                { "--linhas": Math.ceil(features.length / 2) } as CSSProperties
+              }
+              className="-mx-6 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 py-3 [scrollbar-width:none] lg:mx-0 lg:mt-[clamp(16px,3svh,32px)] lg:grid lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-[repeat(var(--linhas),minmax(0,1fr))] lg:gap-x-5 lg:gap-y-4 lg:overflow-visible lg:px-0 lg:py-0 [&::-webkit-scrollbar]:hidden"
             >
               {features.map(({ title, icon }, index) => {
                 const isActive = index === activeIndex;
+                // Número ímpar: o último card ocupa a linha de baixo inteira.
+                const fillsLastRow =
+                  features.length % 2 === 1 && index === features.length - 1;
 
                 return (
                   <button
@@ -216,8 +235,11 @@ export default function AppShowcase({
                     className={[
                       "flex min-h-[52px] shrink-0 cursor-pointer snap-center items-center gap-2.5 whitespace-nowrap rounded-xl px-4 text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1D1F] lg:min-h-[clamp(44px,7svh,60px)] lg:w-full lg:px-5",
                       isActive
-                        ? "bg-white text-[#0B1D1F] shadow-[0_6px_16px_rgba(11,29,31,0.18)]"
-                        : "bg-white/45 text-[#0B1D1F]/65 hover:bg-white/70 hover:text-[#0B1D1F]",
+                        ? `${light ? "bg-primary" : "bg-white"} text-[#0B1D1F] shadow-[0_6px_16px_rgba(11,29,31,0.18)]`
+                        : `${light ? "bg-[#EEF3F3] hover:bg-[#E0E9E9]" : "bg-white/45 hover:bg-white/70"} text-[#0B1D1F]/65 hover:text-[#0B1D1F]`,
+                      fillsLastRow
+                        ? "lg:col-span-full lg:row-start-(--linhas)"
+                        : "",
                     ].join(" ")}
                   >
                     <FeatureIcon
@@ -243,11 +265,13 @@ export default function AppShowcase({
           </div>
 
           {/* Celular + lojas */}
-          <div className="flex flex-col items-center lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:justify-center">
+          <div
+            className={`flex flex-col items-center ${phoneFirst ? "lg:col-start-1" : "lg:col-start-2"} lg:row-span-2 lg:row-start-1 lg:justify-center`}
+          >
             <div className="relative flex w-full justify-center px-6 pt-2 pb-6">
               <div
                 aria-hidden="true"
-                className="absolute left-1/2 top-1/2 size-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/40 blur-3xl"
+                className={`absolute left-1/2 top-1/2 size-[380px] -translate-x-1/2 -translate-y-1/2 rounded-full blur-3xl ${light ? "bg-primary/30" : "bg-white/40"}`}
               />
               <div className="relative z-10 aspect-[301/650] w-full max-w-[260px] sm:max-w-[301px] lg:max-w-[min(301px,calc((100svh-280px)*301/650))]">
                 <AnimatePresence initial={false}>
@@ -311,7 +335,9 @@ export default function AppShowcase({
           </div>
 
           {/* Botões */}
-          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:col-start-1 lg:row-start-2 lg:self-start lg:gap-5">
+          <div
+            className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${phoneFirst ? "lg:col-start-2" : "lg:col-start-1"} lg:row-start-2 lg:self-start lg:gap-5`}
+          >
             <Button
               type="button"
               variant="dark"

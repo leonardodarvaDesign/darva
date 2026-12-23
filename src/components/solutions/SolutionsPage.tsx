@@ -1,6 +1,5 @@
 import type { ReactNode } from "react";
 import Container from "@/src/components/ui/Container";
-import Button from "@/src/components/ui/Button";
 import Image from "next/image";
 import DemoButton from "@/src/components/solutions/DemoButton";
 import SolutionCards from "@/src/components/solutions/SolutionCards";
@@ -238,12 +237,7 @@ export default function SolutionsPage({
             Book a demonstration and we&apos;ll show you how DARVA fits your
             operation.
           </p>
-          <Button
-            href="/#contact"
-            className="mt-8 !rounded-lg !px-6 !py-2.5 max-sm:!w-full"
-          >
-            Book a Free Demo
-          </Button>
+          <DemoButton className="mt-8" />
         </Container>
       </section>
     </>
