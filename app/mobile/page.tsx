@@ -22,14 +22,6 @@ export const metadata: Metadata = {
 
 const FEATURES: SolutionFeature[] = [
   {
-    eyebrow: "Home",
-    title: "Everything for the day, in one screen",
-    description:
-      "Tasks, schedules and important updates waiting for your contractors as soon as they open the app.",
-    image: "/mobile/png/Home.png",
-    imageAlt: "DARVA mobile app home screen",
-  },
-  {
     eyebrow: "Inspections",
     title: "Vehicle checks in minutes",
     description:

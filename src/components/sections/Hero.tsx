@@ -1,5 +1,6 @@
 "use client";
 
+import BookDemoModal from "@/src/components/sections/BookDemoModal";
 import Button from "@/src/components/ui/Button";
 
 import { motion, useReducedMotion } from "motion/react";
@@ -374,6 +375,7 @@ import { useEffect, useState } from "react";
 // 
 export default function Hero() {
   const [videoEnded, setVideoEnded] = useState(false);
+  const [isDemoModalOpen, setIsDemoModalOpen] = useState(false);
   const reduceMotion = useReducedMotion();
 
   useEffect(() => {
@@ -383,11 +385,8 @@ export default function Hero() {
       window.removeEventListener("hero-video-ended", revealHeroContent);
   }, []);
 
-  function setIsDemoModalOpen(arg0: boolean): void {
-    throw new Error("Function not implemented.");
-  }
-
   return (
+    <>
     <section className="relative isolate h-[100svh] w-full overflow-hidden bg-black">
       <video
         id="hero-background-video"
@@ -466,7 +465,6 @@ export default function Hero() {
           className="pointer-events-auto mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap"
         >
           <Button
-            href="#contact"
             onClick={() => setIsDemoModalOpen(true)}
             className="!min-w-[132px] !rounded-lg !px-6 !py-2.5 max-sm:!w-full"
           >
@@ -482,5 +480,10 @@ export default function Hero() {
         
       </div>
     </section>
+    <BookDemoModal
+      isOpen={isDemoModalOpen}
+      onClose={() => setIsDemoModalOpen(false)}
+    />
+    </>
   );
 }

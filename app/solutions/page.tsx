@@ -8,7 +8,7 @@ import SolutionsPage, {
 } from "@/src/components/solutions/SolutionsPage";
 
 export const metadata: Metadata = {
-  title: "DARVA Solutions | Smart Logistics",
+  title: "DARVA Smart Logistics",
   description:
     "Manage recruitment, workforce, scheduling, fleet and finance from one web platform.",
 };
@@ -56,10 +56,26 @@ const FEATURES: SolutionFeature[] = [
       // Sem "slides" próprios: mostra as imagens gerais do Recruitment.
       { label: "Profile Creation", icon: "perfil" },
       {
+        label: "Flex Creation",
+        icon: "novo",
+        slides: [
+          telaRecruitment("flex01", 1488, 860, "screen", "Flex creation step in candidate onboarding"),
+          telaRecruitment("flex02", 1947, 873, "mobile", "Flex account creation on the DARVA platform and app"),
+        ],
+      },
+      {
         label: "DBS",
         icon: "dbs",
         slides: [
           telaRecruitment("DBS", 1979, 873, "mobile", "DBS check on the DARVA platform and app"),
+        ],
+      },
+      {
+        label: "Online Training",
+        icon: "livro",
+        slides: [
+          telaRecruitment("amazon01", 1488, 860, "screen", "Amazon classroom training login details"),
+          telaRecruitment("amazon02", 973, 873, "mobile", "Amazon classroom training in the DARVA app"),
         ],
       },
       {
@@ -72,38 +88,6 @@ const FEATURES: SolutionFeature[] = [
         ],
       },
       {
-        label: "SLA",
-        icon: "contrato",
-        slides: [
-          telaRecruitment("sla01", 1488, 860, "screen", "SLA step in candidate onboarding"),
-          telaRecruitment("sla02", 973, 873, "mobile", "Contract reading and signature in the DARVA app"),
-        ],
-      },
-      {
-        label: "Vehicle Collection",
-        icon: "carro",
-        slides: [
-          telaRecruitment("VehicleCollection01", 1488, 860, "screen", "Vehicle collection step in candidate onboarding"),
-          telaRecruitment("VehicleCollection02", 1488, 833, "plain", "Maintenance and van swap booking screen"),
-        ],
-      },
-      {
-        label: "Flex Creation",
-        icon: "novo",
-        slides: [
-          telaRecruitment("flex01", 1488, 860, "screen", "Flex creation step in candidate onboarding"),
-          telaRecruitment("flex02", 1947, 873, "mobile", "Flex account creation on the DARVA platform and app"),
-        ],
-      },
-      {
-        label: "Amazon Classroom Training",
-        icon: "livro",
-        slides: [
-          telaRecruitment("amazon01", 1488, 860, "screen", "Amazon classroom training login details"),
-          telaRecruitment("amazon02", 973, 873, "mobile", "Amazon classroom training in the DARVA app"),
-        ],
-      },
-      {
         label: "Self Awareness",
         icon: "curso",
         slides: [
@@ -112,11 +96,27 @@ const FEATURES: SolutionFeature[] = [
         ],
       },
       {
+        label: "SLA",
+        icon: "contrato",
+        slides: [
+          telaRecruitment("sla01", 1488, 860, "screen", "SLA step in candidate onboarding"),
+          telaRecruitment("sla02", 973, 873, "mobile", "Contract reading and signature in the DARVA app"),
+        ],
+      },
+      {
         label: "Driver Assessment",
         icon: "avaliacao",
         slides: [
           telaRecruitment("DriverAss01", 1488, 860, "screen", "Driver assessment booking"),
           telaRecruitment("DriverAss02", 1516, 873, "mobile", "Driver assessment and vehicle booking in the DARVA app"),
+        ],
+      },
+      {
+        label: "Vehicle Collection",
+        icon: "carro",
+        slides: [
+          telaRecruitment("VehicleCollection01", 1488, 860, "screen", "Vehicle collection step in candidate onboarding"),
+          telaRecruitment("VehicleCollection02", 1488, 833, "plain", "Maintenance and van swap booking screen"),
         ],
       },
     ],
@@ -277,7 +277,7 @@ const FEATURES: SolutionFeature[] = [
         ],
       },
       {
-        label: "Damage Mobile",
+        label: "App Damage Report",
         icon: "celular",
         slides: [
           {
@@ -290,7 +290,7 @@ const FEATURES: SolutionFeature[] = [
         ],
       },
       {
-        label: "Damage Web",
+        label: "Web Damage Report",
         icon: "painel",
         slides: [
           {
@@ -307,7 +307,7 @@ const FEATURES: SolutionFeature[] = [
         icon: "contrato",
         slides: [
           {
-            src: "/solutions/fleet/HireAgreement001.png",
+            src: "/solutions/fleet/HireAgreement001.01.png",
             alt: "Vehicle condition report with damage assessment on the DARVA platform",
             kind: "screen",
             width: 1488,
@@ -381,13 +381,13 @@ const FEATURES: SolutionFeature[] = [
   {
     eyebrow: "Maintenance",
     illustration: ilustra("Maintenance"),
-    title: "Keep vehicles road-ready",
+    title: "Keep your fleet roadworthy",
     description:
       "Plan services, log repairs and follow every job until the vehicle is back on the road.",
     // Cada botão mostra só as próprias imagens (pasta public/solutions/maintenance).
     buttons: [
       {
-        label: "Booking Mobile",
+        label: "Mobile Booking",
         icon: "celular",
         slides: [
           {
@@ -400,7 +400,7 @@ const FEATURES: SolutionFeature[] = [
         ],
       },
       {
-        label: "Booking Manage",
+        label: "Manage Bookings ",
         icon: "calendario",
         slides: [
           {
@@ -431,7 +431,7 @@ const FEATURES: SolutionFeature[] = [
   {
     eyebrow: "Inspections",
     illustration: ilustra("Inspections"),
-    title: "Vehicle checks from any phone",
+    title: "Vehicle checks from your mobile App",
     description:
       "Daily inspections and damage reports with photos, sent straight to your team.",
     // Carrossel com as imagens da pasta public/solutions/inspection, na ordem.
@@ -451,7 +451,7 @@ const FEATURES: SolutionFeature[] = [
         height: 873,
       },
       {
-        src: "/solutions/inspection/Inspection03.png",
+        src: "/solutions/inspection/Inspection003.png",
         alt: "Taking photos of the engine and underneath the vehicle in the DARVA app",
         kind: "mobile",
         width: 1516,
@@ -495,6 +495,7 @@ const FEATURES: SolutionFeature[] = [
         width: 1488,
         height: 860,
       },
+      { src: "/web/Compliance.png", alt: "Expiring documents on the DARVA platform" },
     ],
   },
   {
@@ -502,14 +503,14 @@ const FEATURES: SolutionFeature[] = [
     illustration: ilustra("Training"),
     title: "Train and assess your team",
     description:
-      "Share training content and assessments, and see who has completed what.",
+      "Share training content and assessments, and track it's progress live.",
     // Cada botão mostra só as próprias imagens (pasta public/solutions/training).
     buttons: [
       {
-        label: "Manage your team trainings",
+        label: "Manage your team",
         icon: "curso",
         slides: [
-          { src: "/web/Training.png", alt: "Trainings created on the DARVA platform" },
+          { src: "/web/TrainingWeb.png", alt: "Trainings created on the DARVA platform" },
           {
             src: "/solutions/training/Training 02.png",
             alt: "Contractors training history on the DARVA platform",
@@ -531,7 +532,7 @@ const FEATURES: SolutionFeature[] = [
         icon: "celular",
         slides: [
           {
-            src: "/solutions/training/training-Moble.png",
+            src: "/solutions/training/trainingMobile.png",
             alt: "Watching a training and answering its questionnaire in the DARVA app",
             kind: "mobile",
             width: 1843,
@@ -547,15 +548,20 @@ const FEATURES: SolutionFeature[] = [
     title: "Run daily operations smoothly",
     description:
       "Assign tasks, follow progress and keep every depot running on time.",
-    image: "/web/dashboard.png",
-    imageAlt: "DARVA operations dashboard",
+    slides: [
+      { src: "/web/Schedule.png", alt: "DARVA services schedule screen" },
+      {
+        src: "/web/Schedule-sidemenu.png",
+        alt: "DARVA schedule with the driver details panel open",
+      },
+    ],
   },
   {
     eyebrow: "Communication",
     illustration: ilustra("Communication"),
-    title: "Talk to your whole workforce",
+    title: "Live chat",
     description:
-      "Send updates and notifications, and let contractors reach the right department directly.",
+      "Easy access for workforce members to every company department.",
     slides: [
       {
         src: "/solutions/chat/chat.png",
@@ -576,7 +582,7 @@ export default function SolutionsRoute() {
         <SolutionsPage
           variant="web"
           title="Manage your entire operation from one platform"
-          description="From recruitment to finance, every department connected in a single web platform built for logistics."
+          description="From recruitment to finance, every department connected in a single web and mobile app platform built for logistics."
           features={FEATURES}
           layout="cards"
         />

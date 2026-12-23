@@ -432,6 +432,9 @@ function ConteudoDoModal({
                     onClick={() => escolher(index)}
                     className={[
                       "flex cursor-pointer items-center gap-2 rounded-lg p-2 max-lg:min-h-11 max-lg:shrink-0 max-lg:snap-center max-lg:whitespace-nowrap max-lg:px-4 text-left leading-tight transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1D1F]",
+                      // Desktop: se o último botão sobrar sozinho na linha, ocupa a
+                      // largura toda.
+                      "lg:last:odd:col-span-2",
                       ativo
                         ? "bg-white text-[#0B1D1F] shadow-[0_6px_16px_rgba(11,29,31,0.18)]"
                         : "bg-white/45 text-[#0B1D1F]/65 hover:bg-white/70 hover:text-[#0B1D1F]",

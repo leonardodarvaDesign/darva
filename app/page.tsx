@@ -23,9 +23,9 @@ export default function Home() {
       <Header />
       <main>
         <Hero />
-        <WhatIsDarva />
         <SolutionsOverview />
         <AppShowcase />
+        <WhatIsDarva />
         <WhiteLabel />
         <WhyDarva arquivosImagens={arquivosWhyDarva()} />
         <FAQ />

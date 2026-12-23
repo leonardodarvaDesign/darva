@@ -102,7 +102,7 @@ const CARDS = [
     titulo: "Training",
     descricao:
       "Assign courses and assessments and follow every contractor's progress in one place.",
-    imagem: "/web/Training.png",
+    imagem: "/web/TrainingWeb.png",
   },
   {
     icone: "fleet",
