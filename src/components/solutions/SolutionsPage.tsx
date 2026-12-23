@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Container from "@/src/components/ui/Container";
+import Reveal from "@/src/components/ui/Reveal";
 import Image from "next/image";
 import DemoButton from "@/src/components/solutions/DemoButton";
 import SolutionCards from "@/src/components/solutions/SolutionCards";
@@ -230,6 +231,7 @@ export default function SolutionsPage({
       {/* Chamada final */}
       <section className="bg-[#0A2427] py-20 text-white sm:py-24">
         <Container className="text-center">
+          <Reveal>
           <h2 className="mx-auto max-w-[900px] font-display text-3xl font-normal leading-[1.15] sm:text-5xl">
             Ready to see DARVA in action?
           </h2>
@@ -237,7 +239,10 @@ export default function SolutionsPage({
             Book a demonstration and we&apos;ll show you how DARVA fits your
             operation.
           </p>
-          <DemoButton className="mt-8" />
+          </Reveal>
+          <Reveal distancia={0} delay={0.15}>
+            <DemoButton className="mt-8" />
+          </Reveal>
         </Container>
       </section>
     </>

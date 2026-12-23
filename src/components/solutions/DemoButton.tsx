@@ -8,9 +8,11 @@ import { useState } from "react";
 export default function DemoButton({
   className = "",
   variant = "primary",
+  label = "Book a Free Demo",
 }: {
   className?: string;
   variant?: "primary" | "dark"; // "dark": botão escuro (para fundos azuis)
+  label?: string; // texto do botão
 }) {
   const [open, setOpen] = useState(false);
 
@@ -22,7 +24,7 @@ export default function DemoButton({
         onClick={() => setOpen(true)}
         className={`!min-w-[132px] !rounded-lg !px-6 !py-2.5 max-sm:!w-full ${className}`}
       >
-        Book a Free Demo
+        {label}
       </Button>
       <BookDemoModal isOpen={open} onClose={() => setOpen(false)} />
     </>

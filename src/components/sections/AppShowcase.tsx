@@ -11,6 +11,7 @@ import { useEffect, useRef, useState, type CSSProperties } from "react";
 import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import Button from "@/src/components/ui/Button";
+import Reveal from "@/src/components/ui/Reveal";
 import BookDemoModal from "@/src/components/sections/BookDemoModal";
 import HomeImage from "../../../public/mobile/png/Home.png";
 import InvoiceImage from "../../../public/mobile/png/Invoice.png";
@@ -192,7 +193,7 @@ export default function AppShowcase({
           <div
             className={`min-w-0 ${phoneFirst ? "lg:col-start-2" : "lg:col-start-1"} lg:row-start-1 lg:self-end`}
           >
-            <header>
+            <Reveal as="header">
               <p
                 className={`text-sm font-semibold uppercase tracking-[0.14em] ${light ? "text-primary-dark" : "text-[#0B1D1F]"}`}
               >
@@ -206,66 +207,71 @@ export default function AppShowcase({
               <p className="mt-3 max-w-[560px] text-base leading-relaxed text-[#0B1D1F]/80 sm:text-lg">
                 {description}
               </p>
-            </header>
+            </Reveal>
 
             {/*
               Cards: carrossel horizontal no celular/tablet;
               grade de 2 colunas no desktop (metade dos cards em cada uma).
             */}
-            <nav
-              ref={cardsRef}
-              aria-label={`${eyebrow} features`}
-              style={
-                { "--linhas": Math.ceil(features.length / 2) } as CSSProperties
-              }
-              className="-mx-6 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 py-3 [scrollbar-width:none] lg:mx-0 lg:mt-[clamp(16px,3svh,32px)] lg:grid lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-[repeat(var(--linhas),minmax(0,1fr))] lg:gap-x-5 lg:gap-y-4 lg:overflow-visible lg:px-0 lg:py-0 [&::-webkit-scrollbar]:hidden"
-            >
-              {features.map(({ title, icon }, index) => {
-                const isActive = index === activeIndex;
-                // Número ímpar: o último card ocupa a linha de baixo inteira.
-                const fillsLastRow =
-                  features.length % 2 === 1 && index === features.length - 1;
+            <Reveal delay={0.1}>
+              <nav
+                ref={cardsRef}
+                aria-label={`${eyebrow} features`}
+                style={
+                  {
+                    "--linhas": Math.ceil(features.length / 2),
+                  } as CSSProperties
+                }
+                className="-mx-6 mt-6 flex snap-x snap-mandatory gap-3 overflow-x-auto px-6 py-3 [scrollbar-width:none] lg:mx-0 lg:mt-[clamp(16px,3svh,32px)] lg:grid lg:grid-flow-col lg:grid-cols-2 lg:grid-rows-[repeat(var(--linhas),minmax(0,1fr))] lg:gap-x-5 lg:gap-y-4 lg:overflow-visible lg:px-0 lg:py-0 [&::-webkit-scrollbar]:hidden"
+              >
+                {features.map(({ title, icon }, index) => {
+                  const isActive = index === activeIndex;
+                  // Número ímpar: o último card ocupa a linha de baixo inteira.
+                  const fillsLastRow =
+                    features.length % 2 === 1 && index === features.length - 1;
 
-                return (
-                  <button
-                    key={title}
-                    type="button"
-                    aria-pressed={isActive}
-                    onClick={() => selectFeature(index)}
-                    className={[
-                      "flex min-h-[52px] shrink-0 cursor-pointer snap-center items-center gap-2.5 whitespace-nowrap rounded-xl px-4 text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1D1F] lg:min-h-[clamp(44px,7svh,60px)] lg:w-full lg:px-5",
-                      isActive
-                        ? `${light ? "bg-primary" : "bg-white"} text-[#0B1D1F] shadow-[0_6px_16px_rgba(11,29,31,0.18)]`
-                        : `${light ? "bg-[#EEF3F3] hover:bg-[#E0E9E9]" : "bg-white/45 hover:bg-white/70"} text-[#0B1D1F]/65 hover:text-[#0B1D1F]`,
-                      fillsLastRow
-                        ? "lg:col-span-full lg:row-start-(--linhas)"
-                        : "",
-                    ].join(" ")}
-                  >
-                    <FeatureIcon
-                      icon={icon}
-                      size={isActive ? 20 : 18}
-                      className={
-                        isActive ? "text-[#0B1D1F]" : "text-[#0B1D1F]/65"
-                      }
-                    />
-                    <span
-                      className={
+                  return (
+                    <button
+                      key={title}
+                      type="button"
+                      aria-pressed={isActive}
+                      onClick={() => selectFeature(index)}
+                      className={[
+                        "flex min-h-[52px] shrink-0 cursor-pointer snap-center items-center gap-2.5 whitespace-nowrap rounded-xl px-4 text-left transition-all duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#0B1D1F] lg:min-h-[clamp(44px,7svh,60px)] lg:w-full lg:px-5",
                         isActive
-                          ? `text-lg font-semibold ${compact ? "lg:text-[17px]" : "lg:text-xl"}`
-                          : `text-base font-normal ${compact ? "" : "lg:text-lg"}`
-                      }
+                          ? `${light ? "bg-primary" : "bg-white"} text-[#0B1D1F] shadow-[0_6px_16px_rgba(11,29,31,0.18)]`
+                          : `${light ? "bg-[#EEF3F3] hover:bg-[#E0E9E9]" : "bg-white/45 hover:bg-white/70"} text-[#0B1D1F]/65 hover:text-[#0B1D1F]`,
+                        fillsLastRow
+                          ? "lg:col-span-full lg:row-start-(--linhas)"
+                          : "",
+                      ].join(" ")}
                     >
-                      {title}
-                    </span>
-                  </button>
-                );
-              })}
-            </nav>
+                      <FeatureIcon
+                        icon={icon}
+                        size={isActive ? 20 : 18}
+                        className={
+                          isActive ? "text-[#0B1D1F]" : "text-[#0B1D1F]/65"
+                        }
+                      />
+                      <span
+                        className={
+                          isActive
+                            ? `text-lg font-semibold ${compact ? "lg:text-[17px]" : "lg:text-xl"}`
+                            : `text-base font-normal ${compact ? "" : "lg:text-lg"}`
+                        }
+                      >
+                        {title}
+                      </span>
+                    </button>
+                  );
+                })}
+              </nav>
+            </Reveal>
           </div>
 
           {/* Celular + lojas */}
-          <div
+          <Reveal
+            delay={0.15}
             className={`flex flex-col items-center ${phoneFirst ? "lg:col-start-1" : "lg:col-start-2"} lg:row-span-2 lg:row-start-1 lg:justify-center`}
           >
             <div className="relative flex w-full justify-center px-6 pt-2 pb-6">
@@ -332,10 +338,11 @@ export default function AppShowcase({
                 />
               </a>
             </div>
-          </div>
+          </Reveal>
 
           {/* Botões */}
-          <div
+          <Reveal
+            distancia={0}
             className={`grid grid-cols-1 gap-3 sm:grid-cols-2 ${phoneFirst ? "lg:col-start-2" : "lg:col-start-1"} lg:row-start-2 lg:self-start lg:gap-5`}
           >
             <Button
@@ -354,7 +361,7 @@ export default function AppShowcase({
                 See More
               </a>
             )}
-          </div>
+          </Reveal>
         </div>
       </div>
       <BookDemoModal

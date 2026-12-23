@@ -117,7 +117,7 @@ const navigation: { label: string; href?: string }[] = [
   { label: "Solutions", href: "/solutions" },
   { label: "Mobile", href: "/mobile" },
   { label: "Pricing", href: "/#pricing" },
-  { label: "About Us", href: "/#about" },
+  { label: "About Us", href: "/about" },
   // Sem "href": abre o formulário "Book a Free Demo".
   { label: "Contact Us" },
 ];

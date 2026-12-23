@@ -37,7 +37,7 @@ const COLUNAS = [
     links: [
       { label: "Blog", href: "#" },
       { label: "Events", href: "#" },
-      { label: "About", href: "/#about" },
+      { label: "About", href: "/about" },
       { label: "Careers", href: "#" },
     ],
   },

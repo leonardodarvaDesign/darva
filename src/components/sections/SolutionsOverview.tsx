@@ -15,6 +15,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "motion/react";
 import Button from "@/src/components/ui/Button";
+import Reveal from "@/src/components/ui/Reveal";
 import BookDemoModal from "@/src/components/sections/BookDemoModal";
 
 type CapabilityMedia =
@@ -187,7 +188,7 @@ export default function SolutionsOverview() {
       {/* No celular (<640px) os botões vão para baixo da imagem (order-last). */}
       <div className="mx-auto flex w-full max-w-[1126px] flex-col px-6 sm:block">
         <header className="max-sm:contents sm:flex sm:flex-row sm:items-center sm:justify-between sm:gap-5">
-          <div>
+          <Reveal>
             <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary-dark">
               Darva Web
             </p>
@@ -197,8 +198,8 @@ export default function SolutionsOverview() {
             <p className="mt-1 text-base leading-6 text-muted">
               From recruitment to finance, we have you covered.
             </p>
-          </div>
-          <div className="flex flex-col gap-2 max-sm:order-last max-sm:mt-6 sm:shrink-0 sm:flex-row sm:items-center">
+          </Reveal>
+          <Reveal distancia={0} className="flex flex-col gap-2 max-sm:order-last max-sm:mt-6 sm:shrink-0 sm:flex-row sm:items-center">
             <Link
               href="/solutions"
               className="ui-button inline-flex min-w-[132px] items-center justify-center rounded-lg max-sm:w-full bg-gray-100 px-6 py-2.5 text-sm font-semibold text-[#292929] transition-colors hover:bg-gray-200 "
@@ -212,10 +213,11 @@ export default function SolutionsOverview() {
             >
               Book a Free Demo
             </Button>
-          </div>
+          </Reveal>
         </header>
 
         {/* Tabs: a row on desktop, a horizontal scroll carousel on mobile */}
+        <Reveal delay={0.1}>
         <nav
           ref={tabsRef}
           aria-label="Solutions"
@@ -255,9 +257,10 @@ export default function SolutionsOverview() {
             );
           })}
         </nav>
+        </Reveal>
 
         {/* No computador a imagem diminui em telas baixas para a seção caber na tela. */}
-        <div className="mt-2 w-full lg:mx-auto lg:max-w-[calc((100svh-330px)*805/464)]">
+        <Reveal delay={0.15} className="mt-2 w-full lg:mx-auto lg:max-w-[calc((100svh-330px)*805/464)]">
           {activeCapability.media.type === "video" ? (
             <video
               key={activeCapability.title}
@@ -365,7 +368,7 @@ export default function SolutionsOverview() {
               />
             )}
           */}
-        </div>
+        </Reveal>
       </div>
       <BookDemoModal
         isOpen={isDemoModalOpen}

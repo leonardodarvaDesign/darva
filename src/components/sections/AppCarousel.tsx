@@ -2,6 +2,7 @@
 
 import { TELAS_CONTRACTORS } from "@/src/components/sections/ForContractors";
 import { TELAS_MANAGERS } from "@/src/components/sections/ForManagers";
+import Reveal from "@/src/components/ui/Reveal";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
 import {
   AnimatePresence,
@@ -139,130 +140,132 @@ export default function AppCarousel() {
       aria-label="DARVA app screens"
       className="overflow-hidden bg-white py-14 [overflow-anchor:none] sm:py-20"
     >
-      <ul
-        aria-label="App screens for contractors and managers"
-        onWheel={aoRolar}
-        onPointerEnter={(e) => {
-          if (e.pointerType === "mouse") setPausado(true);
-        }}
-        onPointerLeave={() => setPausado(false)}
-        onPointerDown={(e) => {
-          arraste.current = { x: e.clientX, arrastou: false };
-        }}
-        onPointerUp={(e) => {
-          const a = arraste.current;
-          if (!a) return;
-          const dx = e.clientX - a.x;
-          if (Math.abs(dx) > 40) {
-            a.arrastou = true;
-            andar(dx < 0 ? 1 : -1);
-          }
-        }}
-        onPointerCancel={() => {
-          arraste.current = null;
-        }}
-        className="relative grid touch-pan-y select-none overflow-hidden pb-10 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
-        style={{ height: medidas.altura + 40 }}
-      >
-        {visiveis.map((v) => {
-          const d = v - posicao;
-          const ativo = d === 0;
-          const naPonta = Math.abs(d) >= LADO;
-          const tela = TELAS[indice(v)];
-          return (
-            <motion.li
-              key={v}
-              aria-hidden={naPonta || undefined}
-              className="col-start-1 row-start-1 self-center justify-self-center"
-              initial={false}
-              animate={{
-                x: deslocamento(d),
-                width: ativo ? larguraCentro : larguraLado,
-                opacity: ativo ? 1 : OPACIDADE_LADOS,
-              }}
-              whileHover={ativo ? undefined : { opacity: 0.85 }}
-              transition={{
-                duration: reduceMotion ? 0 : DURACAO_TROCA,
-                ease: [0.4, 0, 0.2, 1],
-              }}
-            >
-              <button
-                type="button"
-                tabIndex={naPonta ? -1 : undefined}
-                aria-label={`${tela.title} screen`}
-                aria-current={ativo || undefined}
-                onClick={() => {
-                  // Depois de arrastar, o "clique" não conta.
-                  if (arraste.current?.arrastou) return;
-                  if (!ativo) andar(d);
+      <Reveal>
+        <ul
+          aria-label="App screens for contractors and managers"
+          onWheel={aoRolar}
+          onPointerEnter={(e) => {
+            if (e.pointerType === "mouse") setPausado(true);
+          }}
+          onPointerLeave={() => setPausado(false)}
+          onPointerDown={(e) => {
+            arraste.current = { x: e.clientX, arrastou: false };
+          }}
+          onPointerUp={(e) => {
+            const a = arraste.current;
+            if (!a) return;
+            const dx = e.clientX - a.x;
+            if (Math.abs(dx) > 40) {
+              a.arrastou = true;
+              andar(dx < 0 ? 1 : -1);
+            }
+          }}
+          onPointerCancel={() => {
+            arraste.current = null;
+          }}
+          className="relative grid touch-pan-y select-none overflow-hidden pb-10 [mask-image:linear-gradient(to_right,transparent,black_6%,black_94%,transparent)]"
+          style={{ height: medidas.altura + 40 }}
+        >
+          {visiveis.map((v) => {
+            const d = v - posicao;
+            const ativo = d === 0;
+            const naPonta = Math.abs(d) >= LADO;
+            const tela = TELAS[indice(v)];
+            return (
+              <motion.li
+                key={v}
+                aria-hidden={naPonta || undefined}
+                className="col-start-1 row-start-1 self-center justify-self-center"
+                initial={false}
+                animate={{
+                  x: deslocamento(d),
+                  width: ativo ? larguraCentro : larguraLado,
+                  opacity: ativo ? 1 : OPACIDADE_LADOS,
                 }}
-                className="block w-full cursor-pointer rounded-[36px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                whileHover={ativo ? undefined : { opacity: 0.85 }}
+                transition={{
+                  duration: reduceMotion ? 0 : DURACAO_TROCA,
+                  ease: [0.4, 0, 0.2, 1],
+                }}
               >
-                <Image
-                  src={tela.image}
-                  alt=""
-                  draggable={false}
-                  quality={90}
-                  sizes="280px"
-                  className="block aspect-[430/873] !h-auto w-full object-contain drop-shadow-[0_14px_18px_rgba(16,42,43,0.18)]"
-                />
-              </button>
-            </motion.li>
-          );
-        })}
-      </ul>
+                <button
+                  type="button"
+                  tabIndex={naPonta ? -1 : undefined}
+                  aria-label={`${tela.title} screen`}
+                  aria-current={ativo || undefined}
+                  onClick={() => {
+                    // Depois de arrastar, o "clique" não conta.
+                    if (arraste.current?.arrastou) return;
+                    if (!ativo) andar(d);
+                  }}
+                  className="block w-full cursor-pointer rounded-[36px] focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-primary"
+                >
+                  <Image
+                    src={tela.image}
+                    alt=""
+                    draggable={false}
+                    quality={90}
+                    sizes="280px"
+                    className="block aspect-[430/873] !h-auto w-full object-contain drop-shadow-[0_14px_18px_rgba(16,42,43,0.18)]"
+                  />
+                </button>
+              </motion.li>
+            );
+          })}
+        </ul>
 
-      {/* Legenda da tela do centro */}
-      <div className="grid px-6 text-center">
-        <AnimatePresence initial={false}>
-          <motion.div
-            key={posicao}
-            className="col-start-1 row-start-1"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: reduceMotion ? 0 : 0.35 }}
+        {/* Legenda da tela do centro */}
+        <div className="grid px-6 text-center">
+          <AnimatePresence initial={false}>
+            <motion.div
+              key={posicao}
+              className="col-start-1 row-start-1"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: reduceMotion ? 0 : 0.35 }}
+            >
+              <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary-dark">
+                {atual.etiqueta}
+              </p>
+              <p className="mt-1 font-display text-2xl leading-tight text-[#0B1D1F]">
+                {atual.title}
+              </p>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+
+        <div className="mt-6 flex justify-center gap-3">
+          <button
+            type="button"
+            aria-label="Previous"
+            onClick={() => andar(-1)}
+            className={ESTILO_BOTAO}
           >
-            <p className="text-sm font-semibold uppercase tracking-[0.14em] text-primary-dark">
-              {atual.etiqueta}
-            </p>
-            <p className="mt-1 font-display text-2xl leading-tight text-[#0B1D1F]">
-              {atual.title}
-            </p>
-          </motion.div>
-        </AnimatePresence>
-      </div>
-
-      <div className="mt-6 flex justify-center gap-3">
-        <button
-          type="button"
-          aria-label="Previous"
-          onClick={() => andar(-1)}
-          className={ESTILO_BOTAO}
-        >
-          <ChevronLeft size={20} aria-hidden="true" />
-        </button>
-        <button
-          type="button"
-          aria-label={tocando ? "Pause" : "Play"}
-          onClick={() => setTocando((t) => !t)}
-          className={ESTILO_BOTAO}
-        >
-          {tocando ? (
-            <Pause size={18} aria-hidden="true" />
-          ) : (
-            <Play size={18} aria-hidden="true" className="translate-x-px" />
-          )}
-        </button>
-        <button
-          type="button"
-          aria-label="Next"
-          onClick={() => andar(1)}
-          className={ESTILO_BOTAO}
-        >
-          <ChevronRight size={20} aria-hidden="true" />
-        </button>
-      </div>
+            <ChevronLeft size={20} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-label={tocando ? "Pause" : "Play"}
+            onClick={() => setTocando((t) => !t)}
+            className={ESTILO_BOTAO}
+          >
+            {tocando ? (
+              <Pause size={18} aria-hidden="true" />
+            ) : (
+              <Play size={18} aria-hidden="true" className="translate-x-px" />
+            )}
+          </button>
+          <button
+            type="button"
+            aria-label="Next"
+            onClick={() => andar(1)}
+            className={ESTILO_BOTAO}
+          >
+            <ChevronRight size={20} aria-hidden="true" />
+          </button>
+        </div>
+      </Reveal>
     </section>
   );
 }

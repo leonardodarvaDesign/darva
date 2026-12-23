@@ -30,7 +30,7 @@ import {
   X,
   type LucideIcon,
 } from "lucide-react";
-import { motion, useInView, useReducedMotion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import Image from "next/image";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
@@ -106,8 +106,6 @@ export default function SolutionCards({
 }: {
   features: SolutionFeature[];
 }) {
-  const ref = useRef<HTMLUListElement>(null);
-  const inView = useInView(ref, { once: true, amount: 0.1 });
   const reduceMotion = useReducedMotion();
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
@@ -153,7 +151,6 @@ export default function SolutionCards({
     >
       <Container>
         <ul
-          ref={ref}
           className="mx-auto grid max-w-[1126px] gap-6 sm:grid-cols-2 lg:grid-cols-3"
         >
           {features.map((feature, index) => {
@@ -162,16 +159,14 @@ export default function SolutionCards({
               <motion.li
                 key={feature.eyebrow}
                 initial={{ opacity: 0, y: 24 }}
-                animate={
-                  inView || reduceMotion
-                    ? { opacity: 1, y: 0 }
-                    : { opacity: 0, y: 24 }
-                }
+                // Cada card aparece quando a rolagem chega nele.
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true, margin: "0px 0px -12% 0px" }}
                 // Hover: o card sobe um pouco e ganha uma sombra suave.
                 whileHover={reduceMotion ? undefined : { y: -6 }}
                 transition={{
                   duration: reduceMotion ? 0 : 0.6,
-                  delay: reduceMotion ? 0 : (index % 6) * INTERVALO_ENTRE_CARDS,
+                  delay: reduceMotion ? 0 : (index % 3) * INTERVALO_ENTRE_CARDS,
                   ease: "easeOut",
                   y: { duration: 0.3, ease: "easeOut" },
                 }}
