@@ -575,7 +575,6 @@ export default function SolutionsRoute() {
       <main>
         <SolutionsPage
           variant="web"
-          eyebrow="DARVA Web"
           title="Manage your entire operation from one platform"
           description="From recruitment to finance, every department connected in a single web platform built for logistics."
           features={FEATURES}

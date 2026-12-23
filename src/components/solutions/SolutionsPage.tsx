@@ -1,3 +1,4 @@
+import type { ReactNode } from "react";
 import Container from "@/src/components/ui/Container";
 import Button from "@/src/components/ui/Button";
 import Image from "next/image";
@@ -43,9 +44,10 @@ export type SolutionFeature = {
 
 type SolutionsPageProps = {
   variant: "web" | "mobile"; // muda o formato da imagem (tela larga x celular)
-  eyebrow: string;
-  title: string;
-  description: string;
+  // Topo da página: use title + description (topo padrão) ou um "hero" próprio.
+  title?: string;
+  description?: string;
+  hero?: ReactNode;
   features: SolutionFeature[];
   // "cards": grade de cards com ilustração (página Solutions).
   // "rows": texto + imagem alternando os lados (página Mobile).
@@ -60,9 +62,9 @@ const IMAGE_SIZE = {
 
 export default function SolutionsPage({
   variant,
-  eyebrow,
   title,
   description,
+  hero,
   features,
   layout = "rows",
 }: SolutionsPageProps) {
@@ -71,6 +73,7 @@ export default function SolutionsPage({
   return (
     <>
       {/* Topo da página */}
+      {hero ?? (
       <section
         className={[
           "relative isolate overflow-hidden bg-[#0A2427] text-white",
@@ -92,6 +95,7 @@ export default function SolutionsPage({
           </p>
         </Container>
       </section>
+      )}
 
       {layout === "cards" ? (
         <SolutionCards features={features} />

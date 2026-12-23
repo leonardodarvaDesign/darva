@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Header from "@/src/components/layout/Header";
 import Footer from "@/src/components/layout/Footer";
+import MobileHero from "@/src/components/sections/MobileHero";
 import SolutionsPage, {
   type SolutionFeature,
 } from "@/src/components/solutions/SolutionsPage";
@@ -13,6 +14,7 @@ export const metadata: Metadata = {
 
 // ============================================================================
 //  CONTEÚDO DA PÁGINA MOBILE — edite os textos entre aspas.
+//  Textos do topo (hero): src/components/sections/MobileHero.tsx
 //  Estrutura inicial (rascunho): textos e imagens serão refinados depois.
 // ============================================================================
 
@@ -82,9 +84,7 @@ export default function MobilePage() {
       <main>
         <SolutionsPage
           variant="mobile"
-          eyebrow="DARVA Mobile"
-          title="Everything your contractors need in one app"
-          description="Inspections, documents, invoices, bookings and more, right from their smartphones."
+          hero={<MobileHero />}
           features={FEATURES}
         />
       </main>
