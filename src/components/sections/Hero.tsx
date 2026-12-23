@@ -408,7 +408,7 @@ export default function Hero() {
         ].join(" ")}
         onEnded={() => window.dispatchEvent(new Event("hero-video-ended"))}
       >
-        <source src="/heroDesk.mp4" type="video/mp4" />
+        <source src="/heroDesk-1440.mp4" type="video/mp4" />
       </video>
       <motion.div
         aria-hidden="true"
